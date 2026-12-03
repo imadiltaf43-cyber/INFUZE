@@ -1,0 +1,4 @@
+# For db/seed.py (install into the ml-service virtualenv)
+numpy>=2.1
+psycopg[binary]>=3.2
+bcrypt>=4.2

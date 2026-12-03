@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-tertiary-fixed-variant": "#2f2ebe", "surface-container-highest": "#d3e4fe", "on-secondary-fixed-variant": "#003ea8", "on-error-container": "#93000a", "error-container": "#ffdad6", "secondary-container": "#316bf3", "on-surface-variant": "#46464d", "secondary-fixed": "#dbe1ff", "on-primary-container": "#7d82a5", "outline": "#77767e", "tertiary": "#000000", "secondary-fixed-dim": "#b4c5ff", "on-secondary": "#ffffff", "primary-container": "#141936", "surface-bright": "#f8f9ff", "on-secondary-fixed": "#00174b", "tertiary-fixed-dim": "#c0c1ff", "surface-container-high": "#dce9ff", "tertiary-fixed": "#e1e0ff", "inverse-primary": "#c0c4ea", "on-tertiary-container": "#7073ff", "inverse-on-surface": "#eaf1ff", "primary": "#000000", "on-primary-fixed-variant": "#404564", "surface-dim": "#cbdbf5", "on-tertiary-fixed": "#07006c", "on-primary": "#ffffff", "primary-fixed-dim": "#c0c4ea", "surface-container": "#e5eeff", "outline-variant": "#c7c5ce", "on-background": "#0b1c30", "surface-container-low": "#eff4ff", "secondary": "#0051d5", "tertiary-container": "#07006c", "on-surface": "#0b1c30", "surface-tint": "#585c7d", "on-error": "#ffffff", "on-primary-fixed": "#141936", "surface": "#f8f9ff", "surface-container-lowest": "#ffffff", "background": "#f8f9ff", "primary-fixed": "dee0ff", "on-secondary-container": "#fefcff", "error": "#ba1a1a", "inverse-surface": "#213145", "on-tertiary": "#ffffff", "surface-variant": "#d3e4fe" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "margin-mobile": "1rem", "gutter": "1rem", "space-md": "0.875rem", "space-lg": "1.25rem", "space-xs": "0.25rem", "margin": "1.5rem", "gutter-mobile": "0.75rem", "space-xl": "1.75rem", "space-sm": "0.5rem" }, fontFamily: { "body-sm": ["Plus Jakarta Sans"], "label-caps": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "display-hero-mobile": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "display-hero": ["Plus Jakarta Sans"] }, fontSize: { "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }], "label-caps": ["10px", { lineHeight: "14px", letterSpacing: "0.08em", fontWeight: "700" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "body-lg": ["15px", { lineHeight: "22px", fontWeight: "400" }], "headline-lg": ["24px", { lineHeight: "32px", letterSpacing: "-0.02em", fontWeight: "700" }], "headline-md": ["20px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "700" }], "headline-sm": ["16px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600" }], "display-hero-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.025em", fontWeight: "800" }], "label-sm": ["11px", { lineHeight: "14px", fontWeight: "500" }], "label-md": ["12px", { lineHeight: "16px", fontWeight: "600" }], "display-hero": ["36px", { lineHeight: "44px", letterSpacing: "-0.03em", fontWeight: "800" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased selection:bg-secondary-fixed"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">hub</span></div><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">INFUZE</span></div><h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold max-w-[140px] truncate hidden sm:block">Live Campaign Dashboard</h1><div class="flex items-center gap-space-xs"><button aria-label="Notifications" class="relative w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 ml-space-xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 w-full pt-16 pb-20 bg-surface flex flex-col"><div class="flex flex-col w-full pb-8">
+<!-- Live Sync Bar -->
+<section class="px-margin-mobile pt-space-sm pb-space-xs">
+<div class="flex items-center justify-between bg-surface-container-low rounded-DEFAULT px-space-md py-space-sm shadow-sm">
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-caps font-label-caps tracking-wider uppercase">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+          LIVE
+        </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+          Updated 15 min ago
+        </span>
+</div>
+<button aria-label="Refresh Dashboard Metrics" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high active:scale-95 transition-all" id="refresh-pulse-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" id="refresh-icon">sync</span>
+</button>
+</div>
+</section>
+<!-- Campaign Title Header -->
+<section class="px-margin-mobile pt-space-sm pb-space-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-secondary font-bold">Campaign In Flight</span>
+<h1 class="font-display-hero-mobile text-display-hero-mobile text-on-surface tracking-tight font-extrabold">Summer Glow Launch</h1>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">calendar_month</span>
+        Day 6 of 14 • Oct 15 – Oct 29
+      </p>
+</div>
+</section>
+<!-- Campaign Health Meter Card -->
+<section class="px-margin-mobile py-space-xs">
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Real-Time Trajectory</span>
+<div class="flex items-baseline gap-2 mt-0.5">
+<span class="font-display-hero-mobile text-display-hero-mobile text-on-surface font-extrabold">82<span class="text-body-lg text-on-surface-variant font-normal">/100</span></span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-caps font-label-caps">GOOD</span>
+</div>
+</div>
+<div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90 transform" viewBox="0 0 36 36">
+<path class="text-surface-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-secondary" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="82, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-md text-label-md font-bold text-on-surface">82%</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-DEFAULT px-space-md py-space-sm flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary shrink-0 text-[20px]" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+<p class="font-body-sm text-body-sm text-on-surface font-medium leading-tight">
+          On track to hit <span class="font-bold text-secondary">115%</span> of targeted conversions by campaign close.
+        </p>
+</div>
+</div>
+</section>
+<!-- Predicted vs Actual Metric Cards (2x2 Grid) -->
+<section class="px-margin-mobile py-space-xs">
+<div class="flex items-center justify-between mb-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Predicted vs Actuals</h2>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Benchmark Model</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Metric 1: Reach -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Reach</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps">Above</span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight">184.2K</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Exp: 160K–190K</div>
+</div>
+<div class="mt-space-md pt-space-xs">
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 92%"></div>
+</div>
+<span class="font-label-caps text-label-caps text-secondary font-bold inline-block mt-1">+12% vs target</span>
+</div>
+</div>
+<!-- Metric 2: Engagement Rate -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Eng. Rate</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps">Above</span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight">5.8%</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Exp: 5.0%–5.5%</div>
+</div>
+<div class="mt-space-md pt-space-xs">
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 88%"></div>
+</div>
+<span class="font-label-caps text-label-caps text-secondary font-bold inline-block mt-1">+8% viral lift</span>
+</div>
+</div>
+<!-- Metric 3: Clicks -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Clicks</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-caps text-label-caps">On Track</span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight">14,320</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Exp: 13K–16K</div>
+</div>
+<div class="mt-space-md pt-space-xs">
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary-container h-1.5 rounded-full" style="width: 76%"></div>
+</div>
+<span class="font-label-caps text-label-caps text-secondary font-bold inline-block mt-1">+4% pacing</span>
+</div>
+</div>
+<!-- Metric 4: Conversions -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-1">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Conversions</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-caps text-label-caps">Below</span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight">412</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Exp: 450–520</div>
+</div>
+<div class="mt-space-md pt-space-xs">
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-error h-1.5 rounded-full" style="width: 58%"></div>
+</div>
+<span class="font-label-caps text-label-caps text-error font-bold inline-block mt-1">-8% gap</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Creator Roster Performance -->
+<section class="px-margin-mobile py-space-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Creator Roster Performance</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 Active</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Creator 1: Ayla Noor -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-11 h-11 rounded-full object-cover shrink-0" data-alt="Close-up portrait of Pakistani female lifestyle influencer smiling warmly, natural golden daylight studio lighting, ultra sharp focus, clean background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDuW2pQDuTnebmn8vFJwe2CqPHg_0sWWK9-kMaUt8IYssi48TH9nvY82FWpfM0m0JfbPAPcL__5UADBZ2--MU9zwzyPK97jRd4bxUXw1BrwI2ojX-KCPcUY-J1cScs0QiXkUH3PVxCPR9qfirE4Dt_fynmzr6HMTg8a4QEU6RCAIQeouX4RyDWG126rGFBWkfvBMJyKIKGe5zn29dfAx9Y2rE_xiNjmnQ6EC6Bex4">
+<div class="min-w-0">
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Ayla Noor</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">@aylastyle • Lahore</div>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps shrink-0">Above Expectation</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Deliverables</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">2/2 Live</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Reach</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">94K</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-label-caps text-secondary font-bold">+22%</span>
+<!-- Sparkline (Surging) -->
+<svg class="w-16 h-5 overflow-visible" fill="none" viewBox="0 0 64 20">
+<path class="text-secondary" d="M2 18 L16 14 L30 15 L44 8 L62 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Creator 2: Hamza Ali -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-11 h-11 rounded-full object-cover shrink-0" data-alt="Portrait of South Asian male travel and tech creator with sleek urban backdrop, natural soft daylight, confident smile, crisp professional camera capture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXQL-Wf1eU2DDBz5xYL6rko4J89PMF7T81g9xJoBxh3FI0qAt_kL7U4iHtzUSCds1UIJqVFzw31OlKZId275UbfpZct_fM3vDImLq7GEb15jwcxGvLOY4IBOfmGwxxsRzS5aOyBVzi_KcEHaiEXvYA15tfavO7oxUmBiu4GQl4CJs3XKiZWq5Pd6lR47ycXpA2L0vfkMBnS8MRxNW_4BJayt29zNSmAfV-8ns5Dmg">
+<div class="min-w-0">
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Hamza Ali</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">@hamzavlogs • Karachi</div>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-caps text-label-caps shrink-0">On Track</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Deliverables</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">1/2 Live</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Reach</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">58K</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-label-caps text-secondary font-bold">+3%</span>
+<!-- Sparkline (Steady) -->
+<svg class="w-16 h-5 overflow-visible" fill="none" viewBox="0 0 64 20">
+<path class="text-secondary" d="M2 12 L18 10 L32 11 L48 8 L62 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Creator 3: Sana Mir -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<img class="w-11 h-11 rounded-full object-cover shrink-0" data-alt="Professional studio portrait of young South Asian woman beauty influencer, soft ambient ring-light reflection, elegant and minimalist expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDroCY5eHr97t3ojptr6Dkw_Ghw6m99oqPyh6vqsnh8wRVtLVHKhZO2U6gc4H01d53S0LVtGD6uCHB2jOOY9EZlPGHlI3ld9tS1TvRQ5GIx5Uvn2LTKgPGROBb9JZ7WFUF66SGEiu6urs4G5vSupOYgqb6QAj5NA_DEA82Xr-tgnxX5hps-mckNEy_C3IPauZUHTldUHn2E580RSkgpSbYV0L6WGxgPhnAUpasSXrs">
+<div class="min-w-0">
+<div class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Sana Mir</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">@sana_glow • Islamabad</div>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-caps text-label-caps shrink-0">Below Expectation</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Deliverables</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">1/2 Live</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Reach</span>
+<span class="font-body-md text-body-md font-bold text-on-surface">32K</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-label-caps text-error font-bold">-30%</span>
+<!-- Sparkline (Dipping) -->
+<svg class="w-16 h-5 overflow-visible" fill="none" viewBox="0 0 64 20">
+<path class="text-error" d="M2 6 L18 8 L32 11 L46 16 L62 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- AI Performance Diagnostics Card -->
+<section class="px-margin-mobile py-space-xs">
+<div class="bg-tertiary-fixed rounded-lg p-space-md flex gap-space-sm shadow-sm">
+<div class="w-9 h-9 rounded-full bg-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary-fixed text-[18px]">auto_awesome</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-on-tertiary-fixed font-bold">Campaign Diagnostic</span>
+<p class="font-body-sm text-body-sm text-on-surface font-medium leading-relaxed mt-0.5">
+          Sana's reach is <span class="text-error font-semibold">30% below prediction</span> due to off-peak posting time. Meanwhile, engagement on Ayla's Reels is <span class="text-secondary font-semibold">42% above benchmark</span> with viral comments.
+        </p>
+</div>
+</div>
+</section>
+<!-- Optimization Recommendation Card -->
+<section class="px-margin-mobile py-space-xs" id="reallocation-card">
+<div class="bg-surface-container rounded-lg p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary text-[20px]">lightbulb</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Smart Budget Re-allocation Opportunity</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-normal">
+            Shift <span class="font-bold text-on-surface">Rs. 10,000</span> from Sana's remaining Stories to an extra Reel by Ayla – expected <span class="font-bold text-secondary">+12 conversions</span>.
+          </p>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 bg-primary text-on-primary py-2.5 px-4 rounded-full font-label-md text-label-md font-semibold text-center hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 shadow-sm" id="approve-btn" type="button">
+<span>Approve Re-allocation</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+<button class="bg-surface-container-lowest text-on-surface py-2.5 px-4 rounded-full font-label-md text-label-md font-semibold text-center hover:bg-surface-container-high active:scale-[0.98] transition-all" id="dismiss-btn" type="button">
+          Dismiss
+        </button>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-caps text-label-caps pt-0.5">
+<span class="material-symbols-outlined text-[12px]">verified_user</span>
+<span>No changes are made without your approval.</span>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Simple micro-interactions for live dashboard state
+  const refreshBtn = document.getElementById('refresh-pulse-btn');
+  const refreshIcon = document.getElementById('refresh-icon');
+  const approveBtn = document.getElementById('approve-btn');
+  const dismissBtn = document.getElementById('dismiss-btn');
+  const reallocationCard = document.getElementById('reallocation-card');
+
+  if (refreshBtn && refreshIcon) {
+    refreshBtn.addEventListener('click', () => {
+      refreshIcon.classList.add('animate-spin');
+      setTimeout(() => {
+        refreshIcon.classList.remove('animate-spin');
+      }, 700);
+    });
+  }
+
+  if (approveBtn && reallocationCard) {
+    approveBtn.addEventListener('click', () => {
+      reallocationCard.innerHTML = `
+        <div class="bg-surface-container-lowest rounded-lg p-space-md shadow-sm flex items-center gap-space-sm">
+          <div class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">check</span>
+          </div>
+          <div>
+            <div class="font-headline-sm text-headline-sm text-on-surface font-bold">Optimization Approved</div>
+            <div class="font-body-sm text-body-sm text-on-surface-variant">Rs. 10,000 re-allocated to Ayla Noor's production pipeline.</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  if (dismissBtn && reallocationCard) {
+    dismissBtn.addEventListener('click', () => {
+      reallocationCard.style.transition = 'opacity 0.25s ease-out, transform 0.25s ease-out';
+      reallocationCard.style.opacity = '0';
+      reallocationCard.style.transform = 'translateY(-6px)';
+      setTimeout(() => {
+        reallocationCard.remove();
+      }, 260);
+    });
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.04)]" data-active-classes="text-secondary font-semibold"><div class="h-16 px-space-xs flex items-center justify-around"><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-on-surface-variant transition-colors" data-path="business-dashboard" href="#"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label-sm text-label-sm">Home</span></a><a aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] transition-colors text-secondary font-semibold" data-path="live-campaign-dashboard" href="#"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">campaign</span><span class="font-label-sm text-label-sm">Campaigns</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-on-surface-variant transition-colors" data-path="creator-marketplace" href="#"><span class="material-symbols-outlined text-[22px]">storefront</span><span class="font-label-sm text-label-sm">Marketplace</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-on-surface-variant transition-colors" data-path="brand-deals" href="#"><span class="material-symbols-outlined text-[22px]">handshake</span><span class="font-label-sm text-label-sm">Deals</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] text-on-surface-variant transition-colors" data-path="profile-settings" href="#"><span class="material-symbols-outlined text-[22px]">manage_accounts</span><span class="font-label-sm text-label-sm">Profile</span></a></div></nav>
+
+</body></html>

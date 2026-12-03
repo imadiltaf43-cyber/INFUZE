@@ -1,0 +1,17 @@
+{
+  "clientName": "Thunder Client",
+  "environmentName": "INFUZE Local",
+  "dateExported": "2026-12-03T18:14:59.516Z",
+  "version": "1.1",
+  "folderPath": null,
+  "data": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}

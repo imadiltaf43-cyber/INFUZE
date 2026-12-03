@@ -1,0 +1,92 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/api_client.dart';
+
+export '../../core/api_client.dart' show ApiException, apiClientProvider;
+
+class AuthUser {
+  AuthUser({
+    required this.id,
+    required this.email,
+    required this.fullName,
+    required this.role,
+  });
+  final String id;
+  final String email;
+  final String
+  fullName; // may be empty for creators until they fill their profile
+  final String role; // 'business' or 'creator'
+
+  bool get isBusiness => role == 'business';
+
+  factory AuthUser.fromJson(Map<String, dynamic> j) => AuthUser(
+    id: j['id'] as String,
+    email: j['email'] as String,
+    fullName: (j['fullName'] as String?) ?? '',
+    role: j['role'] as String,
+  );
+}
+
+class AuthRepository {
+  AuthRepository(this._api);
+  final ApiClient _api;
+
+  Future<AuthUser> _signIn(String path, Map<String, dynamic> body) async {
+    final data = await _api.post(path, body);
+    await _api.saveToken(data['token'] as String);
+    return AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+  }
+
+  /// Business: pass [fullName] (organization name). Creator: leave it null.
+  Future<AuthUser> register({
+    String? fullName,
+    required String email,
+    required String password,
+    required String role,
+  }) {
+    return _signIn('/auth/register', {
+      if (fullName != null && fullName.isNotEmpty) 'fullName': fullName,
+      'email': email,
+      'password': password,
+      'role': role,
+    });
+  }
+
+  Future<AuthUser> login({required String email, required String password}) {
+    return _signIn('/auth/login', {'email': email, 'password': password});
+  }
+
+  /// [mode] is 'signup' or 'signin'. [role] is needed for 'signup'.
+  Future<AuthUser> googleAuth({
+    required String idToken,
+    required String mode,
+    String? role,
+  }) {
+    return _signIn('/auth/google', {
+      'idToken': idToken,
+      'mode': mode,
+      'role': ?role,
+    });
+  }
+
+  /// The signed-in user for the saved token, or null if there is no valid token.
+  Future<AuthUser?> currentUser() async {
+    if (await _api.readToken() == null) return null;
+    try {
+      final data = await _api.get('/auth/me');
+      return AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+    } on ApiException catch (e) {
+      if (e.status == 401 || e.status == 404) {
+        await _api.clearToken();
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> logout() => _api.clearToken();
+}
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => AuthRepository(ref.read(apiClientProvider)),
+);

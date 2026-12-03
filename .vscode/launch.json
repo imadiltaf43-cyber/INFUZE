@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "INFUZE (real phone)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "infuze",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=config/phone.json"]
+    },
+    {
+      "name": "INFUZE (emulator)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "infuze",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=config/emulator.json"]
+    }
+  ]
+}

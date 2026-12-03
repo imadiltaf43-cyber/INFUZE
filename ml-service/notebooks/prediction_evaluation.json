@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-03T16:58:33+00:00",
+  "model_version": "pred-1.0",
+  "algorithm": "XGBoost quantile regression (10th/50th/90th percentile) on log1p(target)",
+  "training_rows": 1437,
+  "campaigns": 500,
+  "holdout_rows": 288,
+  "features": 33,
+  "holdout_metrics": {
+    "reach": {
+      "MAE": 35380.9,
+      "R2": 0.892,
+      "R2_log": 0.9781,
+      "median_actual": 25906.0,
+      "coverage_10_90": 0.826
+    },
+    "engagement": {
+      "MAE": 2704.8,
+      "R2": 0.7476,
+      "R2_log": 0.9567,
+      "median_actual": 2316.5,
+      "coverage_10_90": 0.892
+    },
+    "clicks": {
+      "MAE": 823.8,
+      "R2": 0.688,
+      "R2_log": 0.9443,
+      "median_actual": 268.0,
+      "coverage_10_90": 0.854
+    },
+    "conversions": {
+      "MAE": 47.4,
+      "R2": 0.3676,
+      "R2_log": 0.8773,
+      "median_actual": 4.0,
+      "coverage_10_90": 0.792
+    }
+  },
+  "holdout_coverage_before_calibration": {
+    "reach": 0.618,
+    "engagement": 0.618,
+    "clicks": 0.615,
+    "conversions": 0.556
+  },
+  "calibration_margin_log": {
+    "reach": 0.146,
+    "engagement": 0.201,
+    "clicks": 0.252,
+    "conversions": 0.215
+  },
+  "naive_baseline_holdout": {
+    "reach_R2": 0.3329,
+    "engagement_R2": -0.1467,
+    "reach_MAE": 88675.9
+  },
+  "creators_with_history": 309
+}

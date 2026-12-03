@@ -1,0 +1,95 @@
+# Infuze — project instructions for Claude Code
+
+## What this project is
+INFUZE: AI-Powered Business–Influencer Optimization and Collaboration Platform.
+Final Year Project, COMSATS University Islamabad, Wah Campus (CS dept).
+Team: Syed Imad Iltaf (modules 2, 3, 4, 7) and Subhan Afridi (modules 1, 5, 6).
+Supervisor: Dr. Faisal Shafique Butt.
+
+Businesses create campaigns; the system analyzes creators, matches and ranks them,
+predicts campaign performance, optimizes a multi-creator selection under budget,
+supports proposals → agreement → content approval, monitors live campaigns and
+rates creators after the campaign.
+
+## Stack
+- `infuze/` — Flutter (Android + iOS). Two roles: Business and Creator.
+- `Backend/` — Node.js + Express REST API (`/api/v1/...`), JWT auth, role middleware.
+- `ml-service/` — Python + FastAPI (scikit-learn Isolation Forest + K-Means, XGBoost, PuLP ILP).
+- Database — PostgreSQL on Supabase. Migrations in `db/migrations/` (numbered SQL files).
+- OpenAI — called only from the Node API (requirement auto-fill, explanations, deal insight).
+- Social platform APIs — Instagram, TikTok, YouTube (manual analytics upload as fallback).
+
+The Flutter app talks ONLY to the Node API. Only the Node API talks to Supabase,
+the ML service, OpenAI and social APIs.
+
+## Modules
+1. Authentication & Access Management — DONE
+2. Creator Intelligence (onboarding, metrics, features, anomaly detection, segments, scores)
+3. AI Campaign Matching & Performance Prediction (+ LLM explanations)
+4. Multi-Creator Campaign Optimization (ILP)
+5. Intelligent Creator Marketplace (search, compare, what-if, shortlist)
+6. Smart Collaboration (proposals, negotiation, agreement, workspace, deliverables, revisions)
+7. Live & Post-Campaign Intelligence (30-min snapshots, campaign health, reallocation, ratings)
+
+## Current status
+- Authentication: register with role selection, login, Google sign-in. No email verification.
+  Password reset is NOT built yet (needs an email service); "Recover access" shows "coming soon".
+- Design system is in `infuze/lib/core/theme/` and shared widgets in `infuze/lib/shared/widgets/`.
+- Built for the 7th-semester use case: migrations 001–004; profiles (GET/PUT /profile/business|creator);
+  role-based homes; generated demo data (db/seed.py); ml-service (analyze-creator, match, predict);
+  Creator Intelligence screen; Create Campaign (+ AI auto-fill); AI Recommendations, Match Detail, Shortlist.
+- OpenAI is optional: without OPENAI_API_KEY, auto-fill uses keyword rules and explanations use templates.
+- Shared value lists (niches, cities, objectives, …) live in `db/catalog.json` (API, seed and ML read it).
+
+## Current goal: 7th-semester evaluation (30% only)
+Build ONLY the "Get AI Creator Recommendations" use case:
+profiles → seeded creators → creator intelligence → create campaign → match + predict + explain → shortlist.
+Do NOT build notifications, optimization, marketplace, proposals, workspace, live monitoring or ratings yet.
+Bottom-nav tabs and screen buttons that lead to those features show a "coming soon" placeholder.
+
+## Database (23 tables, from the SRDS ERD)
+users, business_profiles, creator_profiles, notifications, social_profiles, creator_metrics,
+creator_intelligence, campaigns, optimization_plans, campaign_health, creator_matches,
+performance_predictions, shortlists, performance_snapshots, performance_ratings, proposals,
+negotiation_offers, agreements, workspaces, messages, deliverables, content_submissions,
+revision_requests.
+Campaign status values: DRAFT, ACTIVE, LIVE, COMPLETED.
+
+## Conventions
+- Class and method names follow the SRDS class diagram, e.g. `createCampaign()`,
+  `requestRecommendations()`, `generateRequirementProfile()`, `matchCreators()`,
+  `predictPerformance()`, `optimizeCampaign()`, `optimizeCombination()`, `acceptPlan()`,
+  `sendProposal()`, `confirm()`, `activate()`, `submit()`, `approve()`, `requestRevision()`,
+  `markPublished()`, `fetchCampaignMetrics()`, `assessCampaignHealth()`, `evaluateCampaign()`,
+  `updateScores()`. Keep code consistent with the SRDS use cases, class and sequence diagrams.
+- Build one vertical slice at a time: migration → API endpoint → ML call (if any) → Flutter screen → test.
+- Errors from the API: `{ "error": { "code": "...", "message": "..." } }`.
+- Every protected route: JWT middleware, then role check (`business` / `creator`).
+- Flutter: feature-first folders under `lib/features/<module>/`; one shared `ApiClient` that adds the token.
+  Use the same state-management package that the auth feature already uses.
+- Secrets live in `.env` files (never commit them); keep `.env.example` up to date.
+- Do not add features outside the frozen scope above.
+
+## UI designs
+- The approved UI designs (Google Stitch exports) are in `docs/ui/`, one folder per screen,
+  each with `screen.png` (how it must look) and `code.html` (exact colours, spacing, text).
+- Always build a Flutter screen FROM its design: match layout, colours, fonts, spacing and text.
+  Treat `code.html` as a visual reference only; never embed HTML/WebView in the app.
+- All colours, text styles, radii and spacing live in `infuze/lib/core/theme/` (taken from the designs).
+  Screens use the theme, never hard-coded hex colours or font sizes.
+- Reusable pieces (buttons, cards, inputs, bottom navigation, app bars) go in `infuze/lib/shared/widgets/`.
+- Business and Creator each have one consistent bottom navigation bar across all their screens.
+- Do not show escrow/payment features in the UI; they are out of scope.
+
+## How to run
+- Database: `cd Backend && npm run migrate` (applies `db/migrations/*.sql` once each).
+- ML service (Windows): `cd ml-service && python -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt -r ..\db\requirements.txt`,
+  then `.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000`.
+- Demo data → models → intelligence (run in order; repeat all three after any re-seed):
+  1. `ml-service\.venv\Scripts\python db\seed.py` (from repo root)
+  2. `cd ml-service && .venv\Scripts\python -m app.train` (evaluation → `ml-service/notebooks/`)
+  3. `cd Backend && npm run analyze-all` (needs the ML service running)
+- Backend: `cd Backend && npm install && npm run dev`
+- App: `cd infuze && flutter pub get && flutter run` (emulator uses http://10.0.2.2:3000; override with
+  `--dart-define=API_BASE_URL=...`). Tests: `flutter test`.
+- Seeded creators can sign in with their `@seed.infuze.pk` email and password `InfuzeDemo#2026`.

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;font-family:'Plus Jakarta Sans',sans-serif;}body{overscroll-behavior:none;background-color:#f8f9ff;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'surface-container-highest': '#d3e4fe', 'surface-container-high': '#dce9ff', 'on-surface-variant': '#46464d', 'secondary-fixed-dim': '#b4c5ff', 'surface': '#f8f9ff', 'on-primary-fixed-variant': '#404564', 'on-background': '#0b1c30', 'on-error-container': '#93000a', 'surface-tint': '#585c7d', 'surface-container-low': '#eff4ff', 'surface-variant': '#d3e4fe', 'inverse-primary': '#c0c4ea', 'on-primary-fixed': '#141936', 'on-tertiary': '#ffffff', 'on-primary-container': '#7d82a5', 'tertiary-container': '#07006c', 'on-secondary': '#ffffff', 'on-secondary-fixed': '#00174b', 'inverse-surface': '#213145', 'on-secondary-fixed-variant': '#003ea8', 'on-tertiary-fixed': '#07006c', 'tertiary': '#000000', 'tertiary-fixed': '#e1e0ff', 'surface-container': '#e5eeff', 'primary-fixed': '#dee0ff', 'surface-bright': '#f8f9ff', 'outline': '#77767e', 'on-tertiary-container': '#7073ff', 'on-secondary-container': '#fefcff', 'on-tertiary-fixed-variant': '#2f2ebe', 'error': '#ba1a1a', 'secondary-fixed': '#dbe1ff', 'on-primary': '#ffffff', 'primary': '#000000', 'outline-variant': '#c7c5ce', 'primary-fixed-dim': '#c0c4ea', 'surface-dim': '#cbdbf5', 'surface-container-lowest': '#ffffff', 'on-surface': '#0b1c30', 'tertiary-fixed-dim': '#c0c1ff', 'background': '#f8f9ff', 'on-error': '#ffffff', 'secondary-container': '#316bf3', 'primary-container': '#141936', 'secondary': '#0051d5', 'inverse-on-surface': '#eaf1ff', 'error-container': '#ffdad6' }, borderRadius: { 'DEFAULT': '1rem', 'lg': '2rem', 'xl': '3rem', 'full': '9999px' }, spacing: { 'gutter': '1rem', 'space-md': '0.875rem', 'space-xs': '0.25rem', 'gutter-mobile': '0.75rem', 'space-lg': '1.25rem', 'space-sm': '0.5rem', 'margin': '1.5rem', 'margin-mobile': '1rem', 'space-xl': '1.75rem' }, fontFamily: { 'headline-md': ['Plus Jakarta Sans'], 'display-hero': ['Plus Jakarta Sans'], 'label-sm': ['Plus Jakarta Sans'], 'body-lg': ['Plus Jakarta Sans'], 'body-md': ['Plus Jakarta Sans'], 'headline-sm': ['Plus Jakarta Sans'], 'label-caps': ['Plus Jakarta Sans'], 'label-md': ['Plus Jakarta Sans'], 'body-sm': ['Plus Jakarta Sans'], 'display-hero-mobile': ['Plus Jakarta Sans'], 'headline-lg': ['Plus Jakarta Sans'] }, fontSize: { 'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.015em', fontWeight: '700' }], 'display-hero': ['36px', { lineHeight: '44px', letterSpacing: '-0.03em', fontWeight: '800' }], 'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }], 'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }], 'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }], 'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }], 'label-caps': ['10px', { lineHeight: '14px', letterSpacing: '0.08em', fontWeight: '700' }], 'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }], 'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }], 'display-hero-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.025em', fontWeight: '800' }], 'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '700' }] } } } }</script></head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Go Back" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate">Forgot Password</h1></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full pb-10">
+<!-- Interactive Step Switcher for Presentation & Delight -->
+<div class="px-margin-mobile pt-space-xs pb-space-sm">
+<div class="bg-surface-container-low p-1 rounded-full flex items-center justify-between shadow-sm">
+<button class="flex-1 py-1.5 px-space-xs rounded-full font-label-caps text-label-caps text-center transition-all bg-primary-container text-on-primary shadow-sm flex items-center justify-center gap-1" id="tab-step-1" onclick="switchStep(1)">
+<span>1. REQUEST</span>
+</button>
+<button class="flex-1 py-1.5 px-space-xs rounded-full font-label-caps text-label-caps text-center transition-all text-on-surface-variant flex items-center justify-center gap-1" id="tab-step-2" onclick="switchStep(2)">
+<span>2. SENT</span>
+</button>
+<button class="flex-1 py-1.5 px-space-xs rounded-full font-label-caps text-label-caps text-center transition-all text-on-surface-variant flex items-center justify-center gap-1" id="tab-step-3" onclick="switchStep(3)">
+<span>3. UPDATE</span>
+</button>
+</div>
+</div>
+<!-- Header Title & Helper Narrative -->
+<div class="px-margin-mobile pt-space-sm pb-space-md">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed mb-space-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-caps text-label-caps tracking-widest uppercase">Identity Recovery</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight" id="view-title">Reset your password</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1" id="view-desc">Enter your registered email and we'll send you a reset link.</p>
+</div>
+<div class="px-margin-mobile space-y-space-lg">
+<!-- STEP 1 CARD: Request Reset Link (Demonstrating validation & precision error feedback) -->
+<div class="bg-surface-container-lowest rounded-[20px] p-5 shadow-[0_8px_24px_-4px_rgba(10,15,44,0.06)] transition-all duration-300" id="step-1-card">
+<div class="flex items-center justify-between mb-space-md">
+<span class="font-label-caps text-label-caps uppercase text-secondary font-bold tracking-wider">Step 01 • Account Verification</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">lock_reset</span>
+</div>
+<div class="space-y-space-xs mb-space-lg">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider" for="recovery-email">Email Address</label>
+<div class="relative">
+<input class="w-full bg-error-container/20 text-on-surface font-body-md text-body-md px-3.5 py-3 rounded-DEFAULT outline-none shadow-[0_0_0_1.5px_#ba1a1a] transition-all" id="recovery-email" placeholder="name@company.com" type="email" value="ayesha@brand"/>
+<div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-error">
+<span class="material-symbols-outlined text-[20px]">error</span>
+</div>
+</div>
+<p class="flex items-center gap-1 font-label-sm text-label-sm text-error mt-1.5">
+<span class="material-symbols-outlined text-[14px]">info</span>
+          Please enter a valid email address
+        </p>
+</div>
+<!-- Quick Correction Hint for Delight -->
+<div class="bg-surface-container-low rounded-DEFAULT p-3 mb-space-lg flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">auto_fix_high</span>
+<span class="font-body-sm text-body-sm text-on-surface">Did you mean <strong class="font-semibold text-secondary">ayesha@brand.pk</strong>?</span>
+</div>
+<button class="font-label-sm text-label-sm text-secondary font-semibold bg-surface-container-lowest px-2 py-1 rounded-full shadow-sm hover:opacity-90 active:scale-95 transition-all" onclick="fixEmail()">
+          Apply
+        </button>
+</div>
+<button class="w-full bg-primary-container text-on-primary py-3.5 px-6 rounded-full font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_-4px_rgba(10,15,44,0.24)] active:scale-[0.98] transition-all" onclick="switchStep(2)">
+<span>Send Reset Link</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</div>
+<!-- STEP 2 CARD: Link Sent Confirmation -->
+<div class="bg-surface-container-lowest rounded-[20px] p-5 shadow-[0_8px_24px_-4px_rgba(10,15,44,0.06)] transition-all duration-300" id="step-2-card">
+<div class="flex items-start gap-3.5">
+<div class="w-10 h-10 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase text-[#16A34A] tracking-wider font-bold">Transmission Complete</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Just now</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-1">
+            Reset link sent to <span class="font-semibold text-primary-container">ayesha@brand.pk</span>. Check your inbox to proceed.
+          </p>
+<div class="mt-space-md pt-space-sm bg-surface-container-low/70 rounded-DEFAULT p-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Didn't receive it? Check spam folder or 
+              <button class="font-semibold text-secondary hover:underline inline-flex items-center gap-0.5 ml-1" onclick="triggerResend(this)">
+<span>Resend link</span>
+<span class="material-symbols-outlined text-[14px]">refresh</span>
+</button>
+</p>
+</div>
+<div class="mt-space-md flex gap-2">
+<button class="flex-1 bg-secondary text-on-secondary py-2.5 px-4 rounded-full font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all" onclick="switchStep(3)">
+<span>Open Link Direct</span>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- STEP 3 CARD: Set New Password -->
+<div class="bg-surface-container-lowest rounded-[20px] p-5 shadow-[0_8px_24px_-4px_rgba(10,15,44,0.06)] transition-all duration-300" id="step-3-card">
+<div class="flex items-center justify-between mb-space-md">
+<div>
+<span class="font-label-caps text-label-caps uppercase text-secondary font-bold tracking-wider">Step 02 • New Credentials</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Set New Password</h3>
+</div>
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[18px]">key</span>
+</div>
+</div>
+<!-- New Password Input -->
+<div class="space-y-space-xs mb-space-md">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider" for="new-pass">New Password</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md pl-3.5 pr-11 py-3 rounded-DEFAULT outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_1.5px_#0051d5] transition-all" id="new-pass" placeholder="At least 8 characters" type="password" value="AyeshaSecurity2024!"/>
+<button class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-on-surface-variant hover:text-on-surface" onclick="togglePassVisibility('new-pass', this)" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+<!-- Password Strength Meter -->
+<div class="pt-1.5 space-y-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Security Level</span>
+<span class="font-semibold text-[#16A34A] flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified_user</span>
+              Strong password
+            </span>
+</div>
+<!-- 4 segments with 3 filled -->
+<div class="grid grid-cols-4 gap-1.5 h-1.5 w-full">
+<div class="bg-[#16A34A] rounded-full"></div>
+<div class="bg-[#16A34A] rounded-full"></div>
+<div class="bg-[#16A34A] rounded-full"></div>
+<div class="bg-surface-container-high rounded-full"></div>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Includes uppercase, special symbols &amp; 8+ chars.</p>
+</div>
+</div>
+<!-- Confirm New Password Input -->
+<div class="space-y-space-xs mb-space-lg">
+<label class="block font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider" for="confirm-pass">Confirm New Password</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low text-on-surface font-body-md text-body-md pl-3.5 pr-11 py-3 rounded-DEFAULT outline-none focus:bg-surface-container-lowest focus:shadow-[0_0_0_1.5px_#0051d5] transition-all" id="confirm-pass" placeholder="Re-enter password" type="password" value="AyeshaSecurity2024!"/>
+<div class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#16A34A] pointer-events-none">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+</div>
+<p class="font-label-sm text-label-sm text-[#16A34A] flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">check</span> Passwords match perfectly
+        </p>
+</div>
+<!-- Primary Action -->
+<button class="w-full bg-primary-container text-on-primary py-3.5 px-6 rounded-full font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_-4px_rgba(10,15,44,0.24)] active:scale-[0.98] transition-all" onclick="handlePasswordUpdated()">
+<span>Update Password</span>
+<span class="material-symbols-outlined text-[20px]">done_all</span>
+</button>
+</div>
+<!-- Security & Device Trust Hint -->
+<div class="bg-surface-container-low rounded-[20px] p-4 flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest flex items-center justify-center text-secondary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">shield</span>
+</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface">Secure Session Termination</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Resetting invalidates active sessions in Karachi &amp; Lahore.</p>
+</div>
+</div>
+<!-- Footer Back to Login Link -->
+<div class="pt-space-sm pb-space-md flex flex-col items-center justify-center space-y-3">
+<button class="inline-flex items-center gap-1 text-on-surface font-headline-sm text-headline-sm hover:text-secondary transition-colors group" onclick="history.back()">
+<span class="material-symbols-outlined text-[20px] group-hover:-translate-x-0.5 transition-transform">chevron_left</span>
+<span>Back to Login</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-wider uppercase">INFUZE OS v2.4</span>
+<span class="w-1 h-1 rounded-full bg-outline"></span>
+<span class="font-label-caps text-label-caps text-on-surface-variant tracking-wider uppercase">Enterprise Auth</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchStep(stepNumber) {
+    const card1 = document.getElementById('step-1-card');
+    const card2 = document.getElementById('step-2-card');
+    const card3 = document.getElementById('step-3-card');
+    const tab1 = document.getElementById('tab-step-1');
+    const tab2 = document.getElementById('tab-step-2');
+    const tab3 = document.getElementById('tab-step-3');
+    const title = document.getElementById('view-title');
+    const desc = document.getElementById('view-desc');
+
+    const activeTabClasses = ['bg-primary-container', 'text-on-primary', 'shadow-sm'];
+    const inactiveTabClasses = ['text-on-surface-variant'];
+
+    // Reset tabs
+    [tab1, tab2, tab3].forEach(tab => {
+      tab.classList.remove(...activeTabClasses);
+      tab.classList.add(...inactiveTabClasses);
+    });
+
+    if (stepNumber === 1) {
+      tab1.classList.add(...activeTabClasses);
+      tab1.classList.remove(...inactiveTabClasses);
+      card1.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      title.innerText = 'Reset your password';
+      desc.innerText = "Enter your registered email and we'll send you a reset link.";
+      card1.classList.add('ring-2', 'ring-secondary');
+      setTimeout(() => card1.classList.remove('ring-2', 'ring-secondary'), 1000);
+    } else if (stepNumber === 2) {
+      tab2.classList.add(...activeTabClasses);
+      tab2.classList.remove(...inactiveTabClasses);
+      card2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      title.innerText = 'Check your email';
+      desc.innerText = 'Follow the instructions sent to your registered address.';
+      card2.classList.add('ring-2', 'ring-secondary');
+      setTimeout(() => card2.classList.remove('ring-2', 'ring-secondary'), 1000);
+    } else if (stepNumber === 3) {
+      tab3.classList.add(...activeTabClasses);
+      tab3.classList.remove(...inactiveTabClasses);
+      card3.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      title.innerText = 'Set new password';
+      desc.innerText = 'Create a secure password with at least 8 characters.';
+      card3.classList.add('ring-2', 'ring-secondary');
+      setTimeout(() => card3.classList.remove('ring-2', 'ring-secondary'), 1000);
+    }
+  }
+
+  function fixEmail() {
+    const input = document.getElementById('recovery-email');
+    input.value = 'ayesha@brand.pk';
+    input.classList.remove('bg-error-container/20', 'shadow-[0_0_0_1.5px_#ba1a1a]');
+    input.classList.add('bg-surface-container-low', 'shadow-[0_0_0_1.5px_#16a34a]');
+    const errorP = input.parentElement.nextElementSibling;
+    errorP.className = 'flex items-center gap-1 font-label-sm text-label-sm text-[#16A34A] mt-1.5';
+    errorP.innerHTML = '<span class="material-symbols-outlined text-[14px]">check_circle</span> Valid corporate domain format';
+  }
+
+  function togglePassVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.innerText = 'visibility_off';
+    } else {
+      input.type = 'password';
+      icon.innerText = 'visibility';
+    }
+  }
+
+  function triggerResend(btn) {
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">progress_activity</span> Sending...';
+    setTimeout(() => {
+      btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">check</span> Sent!';
+      setTimeout(() => {
+        btn.innerHTML = originalText;
+      }, 2500);
+    }, 900);
+  }
+
+  function handlePasswordUpdated() {
+    const card = document.getElementById('step-3-card');
+    card.innerHTML = `
+      <div class="text-center py-6 space-y-3">
+        <div class="w-14 h-14 bg-[#DCFCE7] text-[#16A34A] rounded-full mx-auto flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">task_alt</span>
+        </div>
+        <h3 class="font-headline-md text-headline-md text-on-surface">Password Updated!</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant max-w-xs mx-auto">Your account for ayesha@brand.pk is now secured with your new credentials.</p>
+        <button onclick="history.back()" class="mt-2 w-full bg-primary-container text-on-primary py-3 px-6 rounded-full font-headline-sm text-headline-sm shadow-md">
+          Proceed to Login
+        </button>
+      </div>
+    `;
+  }
+</script></main></body></html>

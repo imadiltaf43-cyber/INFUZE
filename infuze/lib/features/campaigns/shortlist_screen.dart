@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/api_client.dart';
+import '../../core/format.dart';
+import '../../core/labels.dart';
+import '../../core/theme/theme.dart';
+import '../../shared/widgets/widgets.dart';
+import 'campaign_models.dart';
+import 'campaign_repository.dart';
+import 'match_detail_screen.dart';
+
+/// Campaign Shortlist — built from docs/ui/09_campaign_shortlist.
+/// Compare and Optimize Shortlist (Module 4/5) are out of scope.
+class ShortlistScreen extends ConsumerWidget {
+  const ShortlistScreen({super.key, required this.campaignId});
+
+  final String campaignId;
+
+  Future<void> _remove(
+    BuildContext context,
+    WidgetRef ref,
+    ShortlistEntry e,
+  ) async {
+    try {
+      await ref
+          .read(campaignRepositoryProvider)
+          .removeFromShortlist(campaignId, e.creatorId);
+      ref.invalidate(shortlistProvider(campaignId));
+      ref.invalidate(recommendationsProvider(campaignId));
+      ref.invalidate(campaignListProvider);
+    } on ApiException catch (err) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(err.message)));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(shortlistProvider(campaignId));
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Shortlist', style: AppTextStyles.headlineMd),
+            Text(
+              '${value.value?.length ?? 0} creators shortlisted',
+              style: AppTextStyles.labelSm.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+      body: AsyncBody(
+        value: value,
+        onRetry: () => ref.invalidate(shortlistProvider(campaignId)),
+        data: (list) => list.isEmpty
+            ? const ComingSoonView(
+                title: 'No creators shortlisted',
+                icon: Icons.bookmarks_outlined,
+                message: 'Tap the bookmark on a recommended creator to add them here.',
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.marginMobile,
+                  AppSpacing.sm,
+                  AppSpacing.marginMobile,
+                  AppSpacing.xl,
+                ),
+                children: [
+                  for (final e in list) ...[
+                    _ShortlistCard(
+                      entry: e,
+                      onRemove: () => _remove(context, ref, e),
+                      onTap: e.matchId == null
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => MatchDetailScreen(
+                                  campaignId: campaignId,
+                                  matchId: e.matchId!,
+                                ),
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  const InfoNote(
+                    icon: Icons.tips_and_updates_outlined,
+                    text:
+                        'Next: multi-creator optimisation will pick the best combination '
+                        'from this shortlist within your budget.',
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _ShortlistCard extends StatelessWidget {
+  const _ShortlistCard({
+    required this.entry,
+    required this.onRemove,
+    this.onTap,
+  });
+
+  final ShortlistEntry entry;
+  final VoidCallback onRemove;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = entry;
+    return AppCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          InitialsAvatar(name: e.displayName, size: 48),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(e.displayName, style: AppTextStyles.headlineSm),
+                Text(
+                  [e.niche, e.location].whereType<String>().join(' • '),
+                  style: AppTextStyles.labelSm.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  e.pricePerPost == null
+                      ? 'Price not set'
+                      : '${Fmt.pkr(e.pricePerPost!)} / post',
+                  style: AppTextStyles.labelMd,
+                ),
+              ],
+            ),
+          ),
+          if (e.matchScore != null)
+            Column(
+              children: [
+                Text(
+                  '${e.matchScore!.round()}%',
+                  style: AppTextStyles.headlineMd.copyWith(
+                    color: AppColors.secondary,
+                  ),
+                ),
+                Text(
+                  'AI Affinity',
+                  style: AppTextStyles.labelSm.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  Labels.affinity(e.matchScore!),
+                  style: AppTextStyles.labelMd,
+                ),
+              ],
+            ),
+          IconButton(
+            tooltip: 'Remove',
+            onPressed: onRemove,
+            icon: const Icon(Icons.close, size: 20),
+          ),
+        ],
+      ),
+    );
+  }
+}

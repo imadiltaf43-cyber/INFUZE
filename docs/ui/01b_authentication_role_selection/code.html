@@ -1,0 +1,388 @@
+<!DOCTYPE html><html class="h-full bg-background" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>INFUZE • Access &amp; Role Selection</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#213145",
+            "on-surface-variant": "#46464d",
+            "on-secondary": "#ffffff",
+            "background": "#f8f9ff",
+            "surface-container-high": "#dce9ff",
+            "on-tertiary": "#ffffff",
+            "surface-dim": "#cbdbf5",
+            "on-secondary-fixed": "#00174b",
+            "on-primary-fixed-variant": "#404564",
+            "tertiary-fixed-dim": "#c0c1ff",
+            "surface-bright": "#f8f9ff",
+            "tertiary-container": "#07006c",
+            "on-background": "#0b1c30",
+            "surface": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "primary": "#000000",
+            "surface-variant": "#d3e4fe",
+            "secondary-fixed": "#dbe1ff",
+            "outline": "#77767e",
+            "surface-container-highest": "#d3e4fe",
+            "on-tertiary-fixed": "#07006c",
+            "tertiary-fixed": "#e1e0ff",
+            "primary-fixed-dim": "#c0c4ea",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#7073ff",
+            "secondary": "#0051d5",
+            "on-surface": "#0b1c30",
+            "on-secondary-container": "#fefcff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "inverse-on-surface": "#eaf1ff",
+            "inverse-primary": "#c0c4ea",
+            "on-error": "#ffffff",
+            "surface-container-low": "#eff4ff",
+            "tertiary": "#000000",
+            "outline-variant": "#c7c5ce",
+            "secondary-container": "#316bf3",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#141936",
+            "primary-fixed": "#dee0ff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-primary-container": "#7d82a5",
+            "on-primary-fixed": "#141936",
+            "on-primary": "#ffffff",
+            "surface-container": "#e5eeff",
+            "surface-tint": "#585c7d",
+            "on-error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-mobile": "1rem",
+            "space-md": "0.875rem",
+            "space-lg": "1.25rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter-mobile": "0.75rem",
+            "space-sm": "0.5rem",
+            "space-xl": "1.75rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "display-hero": ["Plus Jakarta Sans"],
+            "display-hero-mobile": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "label-caps": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-hero": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "display-hero-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.025em", "fontWeight": "800" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-caps": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .custom-shadow-card {
+      box-shadow: 0 1px 3px rgba(10, 15, 44, 0.04), 0 8px 24px -4px rgba(10, 15, 44, 0.06);
+    }
+    .custom-shadow-btn {
+      box-shadow: 0 8px 20px -4px rgba(10, 15, 44, 0.24);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-full bg-background text-on-surface antialiased flex justify-center selection:bg-secondary-fixed selection:text-on-secondary-fixed" data-new-gr-c-s-check-loaded="14.1349.0" data-gr-ext-installed="">
+<!-- Mobile Device Viewport Canvas Container -->
+<main class="w-full max-w-md min-h-screen bg-surface-container-lowest flex flex-col justify-between shadow-2xl relative">
+<!-- Top Nav / App Header Bar (Linear Onboarding Context: Shell nav suppressed per Destination Rule) -->
+<header class="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md px-margin-mobile pt-space-md pb-space-sm flex items-center justify-between border-b border-surface-container">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Go back" class="p-space-xs -ml-1 text-on-surface hover:bg-surface-container-low rounded-full transition-colors active:scale-95" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="arrow_back">arrow_back</span>
+</button>
+<span class="font-headline-md text-headline-md font-extrabold tracking-tight text-on-surface flex items-center gap-1">
+          INFUZE
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-secondary"></span>
+</span>
+</div>
+<!-- Live Pipeline State Pill -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-surface-container text-secondary">
+<span class="material-symbols-outlined text-[13px] text-secondary" data-icon="hub" data-weight="fill" style="font-variation-settings: 'FILL' 1;">hub</span>
+<span class="font-label-caps text-label-caps text-on-surface font-bold tracking-wider">STEP 0 • ACCESS &amp; ROLE</span>
+</div>
+</header>
+<!-- Main Content Area -->
+<div class="flex-1 px-margin-mobile pt-space-md pb-space-xl flex flex-col">
+<!-- Header Introduction -->
+<section class="mb-space-md"><h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mb-1">Create your account</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Choose how you want to use Infuze</p></section>
+<!-- Segmented Control: Create Account vs Sign In -->
+<div class="p-1 bg-surface-container-low rounded-full flex items-center mb-space-lg border border-surface-container">
+<button class="flex-1 py-1.5 rounded-full font-label-md text-label-md text-on-surface bg-surface-container-lowest shadow-sm transition-all duration-150 text-center" id="tab-create" type="button">
+          Create Account
+        </button>
+<button class="flex-1 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-150 text-center" id="tab-signin" type="button">
+          Sign In
+        </button>
+</div>
+<!-- Credentials Section -->
+<form class="space-y-3 mb-space-lg" onsubmit="event.preventDefault();">
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1" for="org-name">
+            Full Name or Organization
+          </label>
+<div class="relative flex items-center">
+<span class="absolute left-3.5 text-on-surface-variant flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-[18px]" data-icon="badge">badge</span>
+</span>
+<input class="w-full pl-10 pr-3.5 py-2.5 bg-surface-container-low/70 border border-surface-container rounded-DEFAULT font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:border-secondary focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary focus:outline-none transition-all duration-150" id="org-name" placeholder="Apex Global Ventures or Alex Vance" type="text">
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1" for="email">
+            Work Email Address
+          </label>
+<div class="relative flex items-center">
+<span class="absolute left-3.5 text-on-surface-variant flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-[18px]" data-icon="mail">mail</span>
+</span>
+<input class="w-full pl-10 pr-3.5 py-2.5 bg-surface-container-low/70 border border-surface-container rounded-DEFAULT font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:border-secondary focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary focus:outline-none transition-all duration-150" id="email" placeholder="alex.vance@agencycore.io" type="email">
+</div>
+</div>
+<div>
+<div class="flex items-center justify-between mb-1"><label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="password">Password (min 8 characters)</label></div>
+<div class="relative flex items-center">
+<span class="absolute left-3.5 text-on-surface-variant flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-[18px]" data-icon="lock">lock</span>
+</span>
+<input class="w-full pl-10 pr-10 py-2.5 bg-surface-container-low/70 border border-surface-container rounded-DEFAULT font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:border-secondary focus:bg-surface-container-lowest focus:ring-1 focus:ring-secondary focus:outline-none transition-all duration-150" id="password" placeholder="••••••••••••••••" type="password">
+<button aria-label="Toggle password visibility" class="absolute right-3.5 text-on-surface-variant hover:text-on-surface transition-colors" id="toggle-pwd-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="visibility">visibility</span>
+</button>
+</div>
+</div><div>
+<div class="flex items-center justify-between mb-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider" for="confirm-password">Confirm Password</label>
+<span class="font-label-sm text-label-sm text-error font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">error</span>
+Passwords do not match
+</span>
+</div>
+<div class="relative flex items-center">
+<span class="absolute left-3.5 text-on-surface-variant flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-[18px]">lock_reset</span>
+</span>
+<input class="w-full pl-10 pr-3.5 py-2.5 bg-surface-container-low/70 border border-error rounded-DEFAULT font-body-md text-body-md text-on-surface placeholder:text-outline-variant focus:border-error focus:ring-1 focus:ring-error focus:outline-none transition-all duration-150" id="confirm-password" placeholder="••••••••••••••••" type="password" value="••••••••">
+</div>
+</div>
+</form>
+<!-- Primary Role Selection Architecture -->
+<section class="space-y-2 mb-space-lg">
+<div class="flex items-center justify-between px-0.5">
+<label class="font-label-caps text-label-caps text-on-surface font-extrabold uppercase tracking-wider">
+            PRIMARY ACCOUNT ROLE
+          </label>
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="psychology">psychology</span>
+            Adaptive UX Enabled
+          </span>
+</div>
+<!-- Role A Card: Business / Brand (Selected by Default) -->
+<article class="relative p-space-md rounded-DEFAULT border-2 border-primary-container bg-surface-container-low/40 custom-shadow-card cursor-pointer transition-all duration-150 hover:bg-surface-container-low" id="role-brand-card" onclick="selectRole('brand')">
+<!-- Top Row: Icon, Headline, Checkmark State -->
+<div class="flex items-start justify-between mb-2">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-primary-container text-surface-container-lowest flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="business_center">business_center</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-tight">
+                  Business / Brand
+                </h2>
+<p class="font-label-sm text-label-sm text-secondary font-semibold">
+                  Launch AI-Optimized Campaigns
+                </p>
+</div>
+</div>
+<!-- Active Radio/Check Indicator -->
+<div class="w-5 h-5 rounded-full bg-primary-container text-surface-container-lowest flex items-center justify-center transition-transform scale-100" id="check-brand">
+<span class="material-symbols-outlined text-[14px] font-bold" data-icon="check">check</span>
+</div>
+</div>
+<!-- Description Copy -->
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3 leading-relaxed">Set campaign goals, discover perfectly matched creators, manage collaborations, and track proven results.</p>
+<!-- Destination Meta Pill -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest border border-surface-container w-fit">
+<span class="material-symbols-outlined text-[12px] text-secondary" data-icon="alt_route">alt_route</span>
+<span class="font-label-caps text-label-caps text-on-surface font-semibold">
+              Navigates to: Campaign Creation &amp; Optimizer
+            </span>
+</div>
+</article>
+<!-- Role B Card: Creator / Influencer -->
+<article class="relative p-space-md rounded-DEFAULT border border-surface-container bg-surface-container-lowest custom-shadow-card cursor-pointer transition-all duration-150 hover:border-outline-variant hover:bg-surface-container-low/30" id="role-creator-card" onclick="selectRole('creator')">
+<!-- Top Row: Icon, Headline, Checkmark State -->
+<div class="flex items-start justify-between mb-2">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-surface-container text-on-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-tight">
+                  Creator / Influencer
+                </h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant font-semibold" id="creator-tagline">
+                  Monetize &amp; Verify Profile
+                </p>
+</div>
+</div>
+<!-- Active Radio/Check Indicator -->
+<div class="w-5 h-5 rounded-full border border-outline-variant text-transparent flex items-center justify-center transition-transform scale-90" id="check-creator">
+<span class="material-symbols-outlined text-[14px] font-bold" data-icon="check">check</span>
+</div>
+</div>
+<!-- Description Copy -->
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-3 leading-relaxed">Connect your Instagram, TikTok, or YouTube accounts to showcase your verified audience insights and earn brand sponsorships.</p>
+<!-- Destination Meta Pill -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-surface-container w-fit">
+<span class="material-symbols-outlined text-[12px] text-on-surface-variant" data-icon="alt_route">alt_route</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant font-semibold">
+              Navigates to: Creator Intelligence &amp; Profile
+            </span>
+</div>
+</article>
+</section>
+<!-- Primary Action CTA Button -->
+<div class="mt-auto pt-space-xs space-y-space-md">
+<button class="w-full py-3.5 px-space-md rounded-full bg-primary-container text-surface-container-lowest font-headline-sm text-headline-sm font-semibold flex items-center justify-center gap-2 custom-shadow-btn active:scale-[0.98] transition-all duration-150 hover:bg-black" id="primary-cta-button" type="button">
+<span id="cta-label">Continue to Brand Campaign Setup</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<!-- Recovery Option Link -->
+<div class="text-center">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary font-medium transition-colors" href="#recover">
+            Forgot password? <span class="font-semibold text-secondary underline underline-offset-2">Recover access</span>
+</a>
+</div>
+<!-- Compliance & Security Notice Box -->
+<div class="px-space-sm py-2 rounded-DEFAULT bg-surface-container-low/50 border border-surface-container flex items-start gap-2 text-left">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant mt-0.5 flex-shrink-0" data-icon="verified_user">verified_user</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Your data is secure.</p>
+</div>
+</div>
+<!-- Mobile Home Indicator Bar (Docked bottom) -->
+<footer class="w-full pb-2 pt-1 flex justify-center items-center bg-transparent pointer-events-none">
+<div class="w-32 h-1 bg-outline-variant/40 rounded-full"></div>
+</footer>
+</div></main>
+<!-- Interactive State Engine -->
+<script>
+    let activeRole = 'brand';
+
+    function selectRole(role) {
+      activeRole = role;
+      const brandCard = document.getElementById('role-brand-card');
+      const creatorCard = document.getElementById('role-creator-card');
+      const checkBrand = document.getElementById('check-brand');
+      const checkCreator = document.getElementById('check-creator');
+      const ctaLabel = document.getElementById('cta-label');
+      const creatorTagline = document.getElementById('creator-tagline');
+
+      if (role === 'brand') {
+        // Highlight Brand
+        brandCard.className = "relative p-space-md rounded-DEFAULT border-2 border-primary-container bg-surface-container-low/40 custom-shadow-card cursor-pointer transition-all duration-150 hover:bg-surface-container-low";
+        checkBrand.className = "w-5 h-5 rounded-full bg-primary-container text-surface-container-lowest flex items-center justify-center transition-transform scale-100";
+        
+        // Dim Creator
+        creatorCard.className = "relative p-space-md rounded-DEFAULT border border-surface-container bg-surface-container-lowest custom-shadow-card cursor-pointer transition-all duration-150 hover:border-outline-variant hover:bg-surface-container-low/30";
+        checkCreator.className = "w-5 h-5 rounded-full border border-outline-variant text-transparent flex items-center justify-center transition-transform scale-90";
+        creatorTagline.className = "font-label-sm text-label-sm text-on-surface-variant font-semibold";
+
+        ctaLabel.innerText = "Continue to Brand Campaign Setup";
+      } else {
+        // Highlight Creator
+        creatorCard.className = "relative p-space-md rounded-DEFAULT border-2 border-primary-container bg-surface-container-low/40 custom-shadow-card cursor-pointer transition-all duration-150 hover:bg-surface-container-low";
+        checkCreator.className = "w-5 h-5 rounded-full bg-primary-container text-surface-container-lowest flex items-center justify-center transition-transform scale-100";
+        creatorTagline.className = "font-label-sm text-label-sm text-secondary font-semibold";
+
+        // Dim Brand
+        brandCard.className = "relative p-space-md rounded-DEFAULT border border-surface-container bg-surface-container-lowest custom-shadow-card cursor-pointer transition-all duration-150 hover:border-outline-variant hover:bg-surface-container-low/30";
+        checkBrand.className = "w-5 h-5 rounded-full border border-outline-variant text-transparent flex items-center justify-center transition-transform scale-90";
+
+        ctaLabel.innerText = "Continue to Creator Profile Verification";
+      }
+    }
+
+    // Toggle Password Visibility
+    const pwdInput = document.getElementById('password');
+    const togglePwdBtn = document.getElementById('toggle-pwd-btn');
+    if (togglePwdBtn && pwdInput) {
+      togglePwdBtn.addEventListener('click', () => {
+        const iconSpan = togglePwdBtn.querySelector('span');
+        if (pwdInput.type === 'password') {
+          pwdInput.type = 'text';
+          iconSpan.innerText = 'visibility_off';
+        } else {
+          pwdInput.type = 'password';
+          iconSpan.innerText = 'visibility';
+        }
+      });
+    }
+
+    // Toggle Create / Sign In Tabs
+    const tabCreate = document.getElementById('tab-create');
+    const tabSignIn = document.getElementById('tab-signin');
+    if (tabCreate && tabSignIn) {
+      tabCreate.addEventListener('click', () => {
+        tabCreate.className = "flex-1 py-1.5 rounded-full font-label-md text-label-md text-on-surface bg-surface-container-lowest shadow-sm transition-all duration-150 text-center";
+        tabSignIn.className = "flex-1 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-150 text-center";
+      });
+      tabSignIn.addEventListener('click', () => {
+        tabSignIn.className = "flex-1 py-1.5 rounded-full font-label-md text-label-md text-on-surface bg-surface-container-lowest shadow-sm transition-all duration-150 text-center";
+        tabCreate.className = "flex-1 py-1.5 rounded-full font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-all duration-150 text-center";
+      });
+    }
+  </script>
+
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration></html>

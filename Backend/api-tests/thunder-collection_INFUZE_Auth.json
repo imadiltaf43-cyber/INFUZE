@@ -1,0 +1,402 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "INFUZE Auth",
+  "collectionId": "infuze-auth-0001",
+  "dateExported": "2026-12-03T18:14:59.516Z",
+  "version": "1.2",
+  "folders": [],
+  "requests": [
+    {
+      "_id": "infuze-auth-req-01",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "01 Health check",
+      "url": "{{baseUrl}}/health",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [],
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-02",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "02 Register business",
+      "url": "{{baseUrl}}/api/v1/auth/register",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"fullName\": \"GlowCo Test\",\n  \"email\": \"glowco.test@example.com\",\n  \"password\": \"TestPassword123\",\n  \"role\": \"business\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{token}}"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-03",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "03 Register creator",
+      "url": "{{baseUrl}}/api/v1/auth/register",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"creator.test@example.com\",\n  \"password\": \"TestPassword123\",\n  \"role\": \"creator\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{token}}"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-04",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "04 Register again (same email → 409)",
+      "url": "{{baseUrl}}/api/v1/auth/register",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"fullName\": \"GlowCo Test\",\n  \"email\": \"glowco.test@example.com\",\n  \"password\": \"TestPassword123\",\n  \"role\": \"business\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-05",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "05 Register short password (→ 400)",
+      "url": "{{baseUrl}}/api/v1/auth/register",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"short.pw@example.com\",\n  \"password\": \"short\",\n  \"role\": \"creator\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-06",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "06 Register business without name (→ 400)",
+      "url": "{{baseUrl}}/api/v1/auth/register",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"noname@example.com\",\n  \"password\": \"TestPassword123\",\n  \"role\": \"business\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-07",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "07 Login business",
+      "url": "{{baseUrl}}/api/v1/auth/login",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"glowco.test@example.com\",\n  \"password\": \"TestPassword123\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{token}}"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-08",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "08 Login seeded creator",
+      "url": "{{baseUrl}}/api/v1/auth/login",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"junaid.roams@seed.infuze.pk\",\n  \"password\": \"InfuzeDemo#2026\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{token}}"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-09",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "09 Login wrong password (→ 401)",
+      "url": "{{baseUrl}}/api/v1/auth/login",
+      "method": "POST",
+      "sortNum": 90000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"glowco.test@example.com\",\n  \"password\": \"WrongPassword1\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-10",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "10 Me (uses saved token)",
+      "url": "{{baseUrl}}/api/v1/auth/me",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-11",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "11 Me without token (→ 401)",
+      "url": "{{baseUrl}}/api/v1/auth/me",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [],
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "infuze-auth-req-12",
+      "colId": "infuze-auth-0001",
+      "containerId": "",
+      "name": "12 Google with fake token (→ 401)",
+      "url": "{{baseUrl}}/api/v1/auth/google",
+      "method": "POST",
+      "sortNum": 120000,
+      "created": "2026-12-03T18:14:59.516Z",
+      "modified": "2026-12-03T18:14:59.516Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"idToken\": \"not-a-real-google-token\",\n  \"mode\": \"signin\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "none"
+      },
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    }
+  ],
+  "ref": "infuze-auth"
+}

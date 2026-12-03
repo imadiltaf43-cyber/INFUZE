@@ -1,0 +1,386 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>INFUZE - Live Tracking &amp; Intelligent Post-Campaign Rating</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-container": "#7073ff",
+            "on-surface-variant": "#46464d",
+            "error": "#ba1a1a",
+            "tertiary": "#000000",
+            "surface-variant": "#d3e4fe",
+            "on-primary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-container": "#fefcff",
+            "on-primary-fixed": "#141936",
+            "secondary-fixed": "#dbe1ff",
+            "on-tertiary-fixed": "#07006c",
+            "on-tertiary": "#ffffff",
+            "outline": "#77767e",
+            "on-primary-fixed-variant": "#404564",
+            "surface": "#f8f9ff",
+            "background": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "on-surface": "#0b1c30",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#0b1c30",
+            "tertiary-fixed-dim": "#c0c1ff",
+            "secondary-container": "#316bf3",
+            "on-primary-container": "#7d82a5",
+            "surface-container-high": "#dce9ff",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-tint": "#585c7d",
+            "surface-container-highest": "#d3e4fe",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-fixed": "#00174b",
+            "inverse-surface": "#213145",
+            "tertiary-fixed": "#e1e0ff",
+            "primary-fixed": "#dee0ff",
+            "primary-container": "#141936",
+            "secondary": "#0051d5",
+            "outline-variant": "#c7c5ce",
+            "tertiary-container": "#07006c",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#c0c4ea",
+            "primary": "#000000",
+            "inverse-primary": "#c0c4ea"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.75rem",
+            "space-xs": "0.25rem",
+            "space-md": "0.875rem",
+            "gutter-mobile": "0.75rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "margin-mobile": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "display-hero-mobile": ["Plus Jakarta Sans"],
+            "display-hero": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-caps": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "display-hero-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.025em", "fontWeight": "800" }],
+            "display-hero": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-caps": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen selection:bg-secondary selection:text-on-secondary" data-new-gr-c-s-check-loaded="14.1349.0" data-gr-ext-installed="">
+<div class="relative w-full max-w-md mx-auto min-h-screen bg-surface flex flex-col pb-28 shadow-xl">
+<!-- TopAppBar JSON Anchor -->
+<header class="sticky top-0 z-50 flex items-center justify-between px-margin-mobile py-space-sm w-full max-w-md mx-auto bg-surface/90 backdrop-blur-md border-b border-outline-variant/30 shadow-sm">
+<div class="flex items-center gap-space-sm">
+<button class="p-space-xs text-primary active:scale-95 transition-all duration-150 hover:bg-surface-container rounded-full flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-headline-sm" data-icon="hub">hub</span>
+</button>
+<span class="text-headline-md font-headline-md font-extrabold tracking-tight text-on-surface">INFUZE</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-high text-secondary font-label-caps text-label-caps border border-secondary/20">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+          LIVE M07
+        </span>
+<button class="p-space-xs text-on-surface-variant hover:bg-surface-container rounded-full active:scale-95 transition-all duration-150 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-headline-sm" data-icon="notifications">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-margin-mobile py-space-md flex flex-col gap-space-md">
+<!-- Live Performance Header Status Card -->
+<section class="bg-surface-container-lowest/85 backdrop-blur-md border border-outline-variant/40 rounded-DEFAULT p-space-md shadow-sm relative overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 bg-secondary/10 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between gap-space-xs mb-space-xs">
+<div class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container text-secondary font-label-caps text-label-caps border border-secondary/30">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            CAMPAIGN COMPLETED • POST-INTELLIGENCE VERIFIED
+          </div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">ID: #INF-9824</span>
+</div>
+<div class="flex items-baseline justify-between mt-space-xs">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Q3 Global Hyper-Growth</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Multi-Channel Creator Orchestration • Post-Run Audit</p>
+</div>
+<div class="text-right">
+<div class="font-label-caps text-label-caps text-outline">EFFECTIVE ROI</div>
+<div class="font-headline-lg text-headline-lg text-secondary font-bold tracking-tight">2.85x</div>
+</div>
+</div>
+</section>
+<!-- Predicted vs Actual Comparison Bento Grid -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-0.5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Predicted vs. Actual Impact</h2>
+<span class="font-label-caps text-label-caps text-secondary font-bold">100% AUDITED</span>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<!-- Metric 1: Reach -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/40 rounded-DEFAULT p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline">REACH</span>
+<span class="material-symbols-outlined text-secondary text-headline-sm" data-icon="groups">groups</span>
+</div>
+<div class="my-space-xs">
+<div class="font-headline-md text-headline-md font-bold text-on-surface">51.3K</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Pred: 42K–48K</div>
+</div>
+<div class="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary bg-surface-container-low px-1.5 py-0.5 rounded-full border border-secondary/20 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              +14% Above Expectation
+            </div>
+</div>
+<!-- Metric 2: Engagement -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/40 rounded-DEFAULT p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline">ENGAGEMENT</span>
+<span class="material-symbols-outlined text-secondary text-headline-sm" data-icon="thumb_up">thumb_up</span>
+</div>
+<div class="my-space-xs">
+<div class="font-headline-md text-headline-md font-bold text-on-surface">6.1%</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Pred: 4.8–5.4%</div>
+</div>
+<div class="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary bg-surface-container-low px-1.5 py-0.5 rounded-full border border-secondary/20 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              Above Expectation
+            </div>
+</div>
+<!-- Metric 3: Clicks -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/40 rounded-DEFAULT p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline">CLICKS</span>
+<span class="material-symbols-outlined text-secondary text-headline-sm" data-icon="ads_click">ads_click</span>
+</div>
+<div class="my-space-xs">
+<div class="font-headline-md text-headline-md font-bold text-on-surface">1,240</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Pred: 900–1,100</div>
+</div>
+<div class="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary bg-surface-container-low px-1.5 py-0.5 rounded-full border border-secondary/20 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              Above Expectation
+            </div>
+</div>
+<!-- Metric 4: Conversions -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/40 rounded-DEFAULT p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-outline">CONVERSIONS</span>
+<span class="material-symbols-outlined text-secondary text-headline-sm" data-icon="shopping_cart">shopping_cart</span>
+</div>
+<div class="my-space-xs">
+<div class="font-headline-md text-headline-md font-bold text-on-surface">103</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Pred: 80–95</div>
+</div>
+<div class="inline-flex items-center gap-1 text-[11px] font-semibold text-secondary bg-surface-container-low px-1.5 py-0.5 rounded-full border border-secondary/20 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+              +12% Lift
+            </div>
+</div>
+</div>
+</section>
+<!-- AI Campaign Health Radar & Verdict -->
+<section class="bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/40 rounded-DEFAULT p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-headline-sm" data-icon="psychology">psychology</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">AI Campaign Health Radar</h2>
+</div>
+
+</div>
+<!-- Radar Canvas Visualization Card -->
+<div class="relative bg-surface rounded-DEFAULT border border-outline-variant/30 p-space-md flex flex-col items-center justify-center overflow-hidden">
+<svg class="w-full max-w-[220px] h-36" viewBox="0 0 200 180">
+<!-- Background Polygons -->
+<polygon fill="none" points="100,10 170,45 170,120 100,165 30,120 30,45" stroke="#cbdbf5" stroke-dasharray="2 2" stroke-width="1"></polygon>
+<polygon fill="none" points="100,35 150,60 150,110 100,140 50,110 50,60" stroke="#dce9ff" stroke-width="1"></polygon>
+<polygon fill="none" points="100,60 125,75 125,100 100,115 75,100 75,75" stroke="#dce9ff" stroke-width="1"></polygon>
+<!-- Axis lines -->
+<line stroke="#cbdbf5" stroke-width="0.75" x1="100" x2="100" y1="10" y2="165"></line>
+<line stroke="#cbdbf5" stroke-width="0.75" x1="30" x2="170" y1="45" y2="120"></line>
+<line stroke="#cbdbf5" stroke-width="0.75" x1="30" x2="170" y1="120" y2="45"></line>
+<!-- Active Result Polygon -->
+<polygon fill="#0051d5" fill-opacity="0.22" points="100,18 165,52 160,115 100,152 40,112 36,52" stroke="#0051d5" stroke-width="2"></polygon>
+<!-- Nodes -->
+<circle cx="100" cy="18" fill="#0051d5" r="3.5"></circle>
+<circle cx="165" cy="52" fill="#0051d5" r="3.5"></circle>
+<circle cx="160" cy="115" fill="#0051d5" r="3.5"></circle>
+<circle cx="100" cy="152" fill="#0051d5" r="3.5"></circle>
+<circle cx="40" cy="112" fill="#0051d5" r="3.5"></circle>
+<circle cx="36" cy="52" fill="#0051d5" r="3.5"></circle>
+</svg>
+<!-- Floating Radar Node Tags -->
+<div class="grid grid-cols-3 w-full gap-1 mt-1 text-center font-label-caps text-label-caps text-outline">
+<div>REACH: 92%</div>
+<div>ENGAGEMENT: 95%</div>
+<div>CONV: 88%</div>
+</div>
+</div>
+<!-- AI Verdict Banner -->
+<div class="p-space-sm bg-surface-container-low rounded-DEFAULT border border-secondary/20 flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-headline-sm mt-0.5" data-icon="verified">verified</span>
+<div>
+<div class="font-label-caps text-label-caps text-secondary font-bold">AI EXECUTIVE VERDICT</div>
+<p class="font-body-md text-body-md text-on-surface font-medium mt-0.5 leading-snug">Exceeded Performance Benchmarks (+18.4% overall efficiency).</p>
+</div>
+</div>
+</section>
+<!-- Intelligent Post-Campaign Rating breakdown -->
+<section class="bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/40 rounded-DEFAULT p-space-md shadow-sm flex flex-col gap-space-md">
+<!-- Header Replacement of 1-5 Stars -->
+<div class="flex items-center justify-between pb-space-xs border-b border-outline-variant/30">
+<div>
+<div class="font-label-caps text-label-caps text-outline">MULTI-DIMENSIONAL RATING</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Performance Intelligence</h2>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container-high px-space-sm py-1 rounded-DEFAULT border border-secondary/30">
+<span class="font-headline-md text-headline-md font-extrabold text-secondary">91</span>
+<div class="text-left">
+<span class="font-label-caps text-label-caps text-on-surface-variant block">/100</span>
+<span class="font-label-caps text-label-caps text-secondary font-bold block">TIER 1 ELITE</span>
+</div>
+</div>
+</div>
+<!-- Breakdown Progress Array -->
+<div class="flex flex-col gap-space-sm">
+<!-- Dimension 1 -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<span class="text-on-surface font-semibold">Campaign Performance</span>
+<span class="font-label-md text-label-md text-secondary">94/100</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 94%;"></div>
+</div>
+</div>
+<!-- Dimension 2 -->
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<div class="flex-1 mr-space-md">
+<div class="flex justify-between items-center mb-1">
+<span class="text-on-surface font-semibold">Reach Reliability</span>
+<span class="font-label-md text-label-md text-secondary">92/100</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 92%;"></div>
+</div>
+</div>
+</div>
+<!-- Dimension 3 -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<span class="text-on-surface font-semibold">Engagement Quality</span>
+<span class="font-label-md text-label-md text-secondary">95/100</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 95%;"></div>
+</div>
+</div>
+<!-- Dimension 4 -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<span class="text-on-surface font-semibold">Conversion Delivery</span>
+<span class="font-label-md text-label-md text-secondary">88/100</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 88%;"></div>
+</div>
+</div>
+<!-- Dimension 5 -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<span class="text-on-surface font-semibold">Deadline Adherence</span>
+<span class="font-label-md text-label-md text-secondary">100/100</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+<!-- Dimension 6 -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<span class="text-on-surface font-semibold">Audience Relevance</span>
+<span class="font-label-md text-label-md text-secondary">96/100</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full" style="width: 96%;"></div>
+</div>
+</div>
+</div>
+<!-- Creator Feedback Micro-Profile -->
+<div class="mt-space-xs pt-space-sm border-t border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-surface-container border border-secondary/30 flex items-center justify-center font-headline-sm text-secondary font-bold text-xs">
+              JD
+            </div>
+<div>
+<div class="font-label-md text-label-md text-on-surface">Lead Creator: @jordan.design</div>
+<div class="font-label-caps text-label-caps text-outline">TIKTOK • INSTAGRAM REELS</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary" data-icon="handshake">handshake</span>
+</div>
+</section>
+<!-- Historical Feedback Loop Banner -->
+<section class="bg-surface-container-low text-on-surface rounded-DEFAULT p-space-md shadow-sm border border-secondary/20"><div class="flex items-start gap-space-sm"><span class="material-symbols-outlined text-secondary text-headline-md" data-icon="check_circle">check_circle</span><div class="flex flex-col gap-1"><span class="font-label-caps text-label-caps text-secondary font-bold tracking-wider">PERFORMANCE RECORDED</span><p class="font-body-sm text-body-sm text-on-surface-variant font-medium leading-relaxed">Results saved to creator performance history to improve future recommendations.</p></div></div></section>
+<!-- Action Button Panel -->
+<section class="flex flex-col gap-space-sm pt-space-xs"><button class="w-full py-3 px-space-md rounded-full bg-surface-container text-on-surface font-label-md text-label-md font-semibold border border-secondary/20 shadow-sm active:scale-95 transition-all duration-150 flex items-center justify-center gap-space-xs hover:bg-surface-container-high" type="button"><span>View Creator Performance History</span><span class="material-symbols-outlined text-headline-sm" data-icon="history">history</span></button>
+<button class="w-full py-3 px-space-md rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-md active:scale-95 transition-all duration-150 flex items-center justify-center gap-space-xs" type="button">
+<span>Export Post-Campaign PDF Dossier</span>
+<span class="material-symbols-outlined text-headline-sm" data-icon="download">download</span>
+</button>
+</section>
+</main>
+<!-- BottomNavBar JSON Anchor (Active on 'Analytics') -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around px-space-xs py-space-xs w-full max-w-md mx-auto bg-surface/95 backdrop-blur-md border-t border-outline-variant/30 shadow-lg"><button class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-secondary active:scale-95 transition-transform duration-150" type="button"><span class="material-symbols-outlined text-headline-sm" data-icon="home">home</span><span class="text-label-sm font-label-sm font-medium tracking-tight">Home</span></button><button class="flex flex-col items-center justify-center text-secondary font-semibold py-space-xs active:scale-95 transition-transform duration-150" type="button"><span class="material-symbols-outlined text-headline-sm" data-icon="campaign" style="font-variation-settings: 'FILL' 1;">campaign</span><span class="text-label-sm font-label-sm font-medium tracking-tight text-secondary">Campaigns</span></button><button class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-secondary active:scale-95 transition-transform duration-150" type="button"><span class="material-symbols-outlined text-headline-sm" data-icon="storefront">storefront</span><span class="text-label-sm font-label-sm font-medium tracking-tight">Marketplace</span></button><button class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-secondary active:scale-95 transition-transform duration-150" type="button"><span class="material-symbols-outlined text-headline-sm" data-icon="handshake">handshake</span><span class="text-label-sm font-label-sm font-medium tracking-tight">Deals</span></button><button class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-secondary active:scale-95 transition-transform duration-150" type="button"><span class="material-symbols-outlined text-headline-sm" data-icon="person">person</span><span class="text-label-sm font-label-sm font-medium tracking-tight">Profile</span></button></nav>
+</div>
+
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration></html>

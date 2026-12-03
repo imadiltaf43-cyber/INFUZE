@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>INFUZE - Launch &amp; Role Selection</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-container": "#7073ff",
+            "on-surface-variant": "#46464d",
+            "error": "#ba1a1a",
+            "tertiary": "#000000",
+            "surface-variant": "#d3e4fe",
+            "on-primary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-container": "#fefcff",
+            "on-primary-fixed": "#141936",
+            "secondary-fixed": "#dbe1ff",
+            "on-tertiary-fixed": "#07006c",
+            "on-tertiary": "#ffffff",
+            "outline": "#77767e",
+            "on-primary-fixed-variant": "#404564",
+            "surface": "#f8f9ff",
+            "background": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "on-surface": "#0b1c30",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#0b1c30",
+            "tertiary-fixed-dim": "#c0c1ff",
+            "secondary-container": "#316bf3",
+            "on-primary-container": "#7d82a5",
+            "surface-container-high": "#dce9ff",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-tint": "#585c7d",
+            "surface-container-highest": "#d3e4fe",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-fixed": "#00174b",
+            "inverse-surface": "#213145",
+            "tertiary-fixed": "#e1e0ff",
+            "primary-fixed": "#dee0ff",
+            "primary-container": "#141936",
+            "secondary": "#0051d5",
+            "outline-variant": "#c7c5ce",
+            "tertiary-container": "#07006c",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#c0c4ea",
+            "primary": "#000000",
+            "inverse-primary": "#c0c4ea"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.75rem",
+            "space-xs": "0.25rem",
+            "space-md": "0.875rem",
+            "gutter-mobile": "0.75rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "margin-mobile": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "display-hero-mobile": ["Plus Jakarta Sans"],
+            "display-hero": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-caps": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "500"}],
+            "headline-sm": ["16px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+            "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "body-lg": ["15px", {"lineHeight": "22px", "fontWeight": "400"}],
+            "display-hero-mobile": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.025em", "fontWeight": "800"}],
+            "display-hero": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+            "label-md": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+            "headline-md": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "700"}],
+            "label-caps": ["10px", {"lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700"}],
+            "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    /* Precise zero-bloom globe container & micro-orbit accents */
+    .globe-vector-net {
+      background: radial-gradient(circle at 50% 50%, #1e40af 0%, #0f172a 100%);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex items-center justify-center p-0 md:p-space-lg selection:bg-surface-variant selection:text-secondary font-body-md text-body-md">
+<!-- Mobile Viewport Canvas Container -->
+<main class="w-full max-w-md bg-surface-container-lowest min-h-screen md:min-h-[844px] md:max-h-[920px] md:rounded-xl md:shadow-2xl relative flex flex-col justify-between overflow-hidden border border-outline-variant/30">
+<!-- Top Status Bar Area -->
+<header class="w-full pt-space-sm px-margin-mobile flex items-center justify-between z-20">
+<div class="text-on-surface font-headline-sm text-headline-sm tracking-tight font-bold pl-space-xs">
+        9:41
+      </div>
+<div class="flex items-center space-x-1.5 text-on-surface pr-space-xs">
+<span class="material-symbols-outlined text-[17px]" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[17px]" data-icon="wifi">wifi</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="battery_full">battery_full</span>
+</div>
+</header>
+<!-- Main Content Zone: Globe, Typography & Actions -->
+<div class="flex-1 flex flex-col items-center justify-between px-margin-mobile pt-space-xs pb-space-md">
+<!-- Zero-Bloom Precision 3D Interconnected Globe Graphic -->
+<section aria-label="Global Intelligence Node Network" class="relative w-full aspect-square max-w-[310px] mx-auto flex items-center justify-center my-space-xs">
+<!-- Crisp Hairline Network Ring Tracks (Strictly no blur / zero-halo) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewBox="0 0 320 320">
+<!-- Orbital Ellipses -->
+<ellipse cx="160" cy="160" opacity="0.65" rx="148" ry="62" stroke="#93c5fd" stroke-dasharray="3 3" stroke-width="1" transform="rotate(-24 160 160)"></ellipse>
+<ellipse cx="160" cy="160" opacity="0.45" rx="142" ry="76" stroke="#a5b4fc" stroke-width="1" transform="rotate(32 160 160)"></ellipse>
+<ellipse cx="160" cy="160" opacity="0.5" rx="152" ry="48" stroke="#60a5fa" stroke-dasharray="4 2" stroke-width="0.8" transform="rotate(82 160 160)"></ellipse>
+<!-- Direct Network Hairline Vectors connecting nodes -->
+<line opacity="0.75" stroke="#818cf8" stroke-width="1.2" x1="88" x2="160" y1="84" y2="152"></line>
+<line opacity="0.7" stroke="#60a5fa" stroke-width="1.2" x1="248" x2="160" y1="92" y2="152"></line>
+<line opacity="0.65" stroke="#818cf8" stroke-width="1.2" x1="236" x2="160" y1="210" y2="152"></line>
+<line opacity="0.7" stroke="#38bdf8" stroke-width="1.2" x1="98" x2="160" y1="232" y2="152"></line>
+<line opacity="0.6" stroke="#94a3b8" stroke-width="0.75" x1="88" x2="68" y1="84" y2="138"></line>
+<line opacity="0.5" stroke="#94a3b8" stroke-width="0.75" x1="248" x2="236" y1="92" y2="210"></line>
+</svg>
+<!-- Sharp Solid Earth Globe Body (Zero halo / Zero background glow) -->
+<div class="relative w-[190px] h-[190px] rounded-full globe-vector-net shadow-md flex items-center justify-center overflow-hidden border border-secondary/40">
+<!-- Geometric Vector Continents (Crisp edges) -->
+<svg class="absolute inset-0 w-full h-full opacity-60" fill="none" viewBox="0 0 190 190">
+<path d="M42 55 Q 60 48, 88 64 T 120 72 T 85 110 T 55 90 Z" fill="#2563eb" opacity="0.75"></path>
+<path d="M110 95 Q 138 90, 150 120 T 132 155 T 100 135 Z" fill="#3b82f6" opacity="0.75"></path>
+<path d="M72 120 Q 95 115, 92 145 T 78 165 T 60 140 Z" fill="#1d4ed8" opacity="0.7"></path>
+<path d="M28 85 Q 40 75, 48 95 T 32 125 Z" fill="#1e40af" opacity="0.8"></path>
+<!-- Latitude Lines -->
+<path d="M5 95 Q 95 65 185 95" fill="none" opacity="0.35" stroke="#93c5fd" stroke-width="0.75"></path>
+<path d="M12 60 Q 95 38 178 60" fill="none" opacity="0.25" stroke="#93c5fd" stroke-width="0.75"></path>
+<path d="M12 130 Q 95 152 178 130" fill="none" opacity="0.25" stroke="#93c5fd" stroke-width="0.75"></path>
+</svg>
+<!-- Core Crisp Text Over Globe -->
+<div class="relative z-10 font-display-hero-mobile text-display-hero-mobile font-extrabold tracking-tight text-on-primary select-none drop-shadow-sm">
+            INFUZE
+          </div>
+</div>
+<!-- Node 1: Top Left - Creator Avatar with Instagram Badge -->
+<div class="absolute top-7 left-14 z-20 flex items-center group">
+<div class="relative">
+<img alt="Creator Roster Member" class="w-9 h-9 rounded-full object-cover border-2 border-surface-container-lowest shadow-sm" data-alt="High quality professional headshot portrait of a creative female content creator with stylish lighting, crisp focus, clean white background modern aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwJFDUUy1NTSQZtJlH59qBebFLySA8QLDnlsfDONW2yz4Qx9BgNoxiQ27h0AUMtbOamKXuuGGgIIZno6Ye9I1-smDA8zmIOS5wWpozeNSDd7V2ygfP4AwSTyb5kCUHsf3RXuHz8dL904-YyRpER6AXqLZWfRMP6V-3U0g84qt_MVzraJqJEOHvSSOQog1tv2jADu7r19UtMRL87TiuJdm5kA7k4-k8zw0nsSL_xp_CcTm2QJn9S1k2">
+<div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 flex items-center justify-center text-on-primary text-[8px] font-bold shadow-xs">
+<span class="material-symbols-outlined text-[10px]" data-icon="photo_camera">photo_camera</span>
+</div>
+</div>
+</div>
+<!-- Node 2: Mid Left - Brand Partner Node -->
+<div class="absolute top-[48%] left-4 z-20">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest border border-outline-variant/50 shadow-sm flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]" data-icon="apartment">apartment</span>
+</div>
+</div>
+<!-- Node 3: Bottom Left - Creator Avatar with YouTube Badge -->
+<div class="absolute bottom-8 left-14 z-20">
+<div class="relative">
+<img alt="Creator Node" class="w-9 h-9 rounded-full object-cover border-2 border-surface-container-lowest shadow-sm" data-alt="Close up sharp modern portrait of a young male digital marketing strategist with natural studio lighting, ultra clean modern corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZdqLhWndV5Z-yFNvUrn4-PTvT5YMwQgskCX9N6SjOj4W3b2BFZAvpNx1ISvrcsFmT9afia2Qypg3Raj8HvCD9gybAKMRrJj_Ld2UqCrsZTGP26Zdcmy-KDmit5ROvKI17YQW8STT_4oM8omTKb3NgyTkHWb6xSXVCu9JU-qOgHFHlUYrhDhHbbdGK3Lap7Coq6k4tPnVfVkOwgnnpKNlS_xtUfY0wp0tFZp-f9Vexa6ZI5wdHRkPE">
+<div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-red-600 flex items-center justify-center text-on-primary shadow-xs">
+<span class="material-symbols-outlined text-[10px]" data-icon="play_arrow">play_arrow</span>
+</div>
+</div>
+</div>
+<!-- Node 4: Top Right - Enterprise Metric Badge -->
+<div class="absolute top-8 right-6 z-20">
+<div class="bg-surface-container-lowest/95 backdrop-blur-md border border-outline-variant/40 rounded-full py-1 px-2.5 flex items-center space-x-1.5 shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[14px]" data-icon="trending_up">trending_up</span>
+<span class="font-label-caps text-label-caps tracking-widest text-on-surface">ROAS 4.8x</span>
+</div>
+</div>
+<!-- Node 5: Mid Right - Influencer Avatar with TikTok Badge -->
+<div class="absolute top-[44%] right-4 z-20">
+<div class="relative">
+<img alt="Influencer Node" class="w-9 h-9 rounded-full object-cover border-2 border-surface-container-lowest shadow-sm" data-alt="Vibrant studio portrait of a Gen Z creator smiling confident with rim light, minimalist background, razor-sharp photographic precision." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCX-4KF1sBl1-MpmDeM0eifL8p0-yii4Uo2d6rqYOWpKrtJ5DJDQ_FKfaE4qqoafU4IQc6TbrAgK639SqJXmttRm1auh6WiTurdhtTpoZSU_N9F323aksYHpucbPhegoh_vhMiLBCyVRPjuE8gNXcXKEnadsE143cIDb4d9ta2PcSAN3moj6kEGmyMFoMTYi_7KkNV39QVKECyWroocE_DSCqUJSD2uYjyZwErNff_VWDnDYtb25nz">
+<div class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-tertiary text-on-primary flex items-center justify-center text-[9px] shadow-xs">
+<span class="material-symbols-outlined text-[10px]" data-icon="music_note">music_note</span>
+</div>
+</div>
+</div>
+<!-- Node 6: Bottom Right - Smart Campaign Optimizer Pin -->
+<div class="absolute bottom-10 right-14 z-20">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest border border-outline-variant/50 shadow-sm flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]" data-icon="bolt">bolt</span>
+</div>
+</div>
+</section>
+<!-- Identity & Subtitle Section -->
+<section class="text-center w-full mt-space-xs mb-space-sm">
+<h1 class="font-display-hero-mobile text-display-hero-mobile font-extrabold tracking-tight text-on-surface">
+          INFUZE
+        </h1>
+<p class="font-label-md text-label-md tracking-[0.25em] text-on-surface-variant font-medium mt-1">
+          collaborate and grow
+        </p>
+<!-- AI Engine Intelligence Pill -->
+<div class="mt-space-md inline-flex items-center space-x-2 bg-surface-container-low border border-surface-variant px-space-md py-space-xs rounded-full max-w-full">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse shrink-0"></span>
+<span class="font-label-caps text-label-caps text-secondary font-bold tracking-wider truncate">
+            AI CAMPAIGN ENGINE • SOCIAL MARKETING INTELLIGENCE
+          </span>
+</div>
+</section>
+<!-- Role Selection Call-to-Actions (Dual Role Pattern) -->
+<section aria-label="Core Platform Highlights and CTA" class="w-full space-y-space-md mt-space-xs"><div class="flex flex-col space-y-space-xs px-space-xs"><div class="flex items-center space-x-2 text-on-surface-variant font-body-sm text-body-sm"><span class="material-symbols-outlined text-secondary text-[16px]">auto_awesome</span><span class="">Predictive Creator Matching</span></div><div class="flex items-center space-x-2 text-on-surface-variant font-body-sm text-body-sm"><span class="material-symbols-outlined text-secondary text-[16px]">hub</span><span class="">Multi-Creator Optimization</span></div><div class="flex items-center space-x-2 text-on-surface-variant font-body-sm text-body-sm"><span class="material-symbols-outlined text-secondary text-[16px]">verified</span><span class="">Post-Campaign Verification</span></div></div><a class="w-full bg-primary-container text-on-primary font-headline-sm text-headline-sm rounded-full py-3.5 px-space-lg flex items-center justify-between shadow-md active:scale-95 hover:bg-tertiary transition-all duration-150 group cursor-pointer relative z-20 select-none" href="#screen-01b" role="button" aria-label="Get Started - Continue to Authentication &amp; Role Selection" onclick="if(window.parent &amp;&amp; window.parent.postMessage){window.parent.postMessage({type:'NAVIGATE_SCREEN',screen:'SCREEN_01B',title:'Screen 01B - Authentication &amp; Role Selection'},'*');}"><span class="font-semibold">Get Started</span><span class="material-symbols-outlined text-[20px] text-on-primary group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span></a></section>
+<!-- Sign In & Legal Compliance Footer Links -->
+<footer class="w-full text-center pt-space-md space-y-space-xs">
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+          Already have an account? 
+          <a class="font-label-md text-label-md text-secondary font-bold hover:underline ml-1 cursor-pointer transition-colors active:opacity-75 relative z-20" href="#screen-01b" role="button" aria-label="Sign In - Continue to Authentication" onclick="if(window.parent &amp;&amp; window.parent.postMessage){window.parent.postMessage({type:'NAVIGATE_SCREEN',screen:'SCREEN_01B',title:'Screen 01B - Authentication &amp; Role Selection',mode:'signin'},'*');}">Sign In</a>
+</div>
+<nav aria-label="Legal Links" class="flex items-center justify-center space-x-space-sm pt-space-xs">
+<a class="font-label-sm text-label-sm text-outline hover:text-on-surface transition-colors" href="#terms">
+            Terms of Service
+          </a>
+<span class="text-outline-variant text-[10px]">•</span>
+<a class="font-label-sm text-label-sm text-outline hover:text-on-surface transition-colors" href="#privacy">
+            Privacy Policy
+          </a>
+</nav>
+</footer>
+</div>
+<!-- Home Indicator / Gesture Bar -->
+<div class="w-full flex justify-center pb-2 pt-1">
+<div class="w-32 h-1 bg-outline-variant/60 rounded-full"></div>
+</div>
+</main>
+
+
+
+
+</body></html>

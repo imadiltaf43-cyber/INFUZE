@@ -1,0 +1,413 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>INFUZE - Intelligent Creator Marketplace &amp; What-If Simulator</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-container": "#7073ff",
+            "on-surface-variant": "#46464d",
+            "error": "#ba1a1a",
+            "tertiary": "#000000",
+            "surface-variant": "#d3e4fe",
+            "on-primary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-container": "#fefcff",
+            "on-primary-fixed": "#141936",
+            "secondary-fixed": "#dbe1ff",
+            "on-tertiary-fixed": "#07006c",
+            "on-tertiary": "#ffffff",
+            "outline": "#77767e",
+            "on-primary-fixed-variant": "#404564",
+            "surface": "#f8f9ff",
+            "background": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "on-surface": "#0b1c30",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#0b1c30",
+            "tertiary-fixed-dim": "#c0c1ff",
+            "secondary-container": "#316bf3",
+            "on-primary-container": "#7d82a5",
+            "surface-container-high": "#dce9ff",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-tint": "#585c7d",
+            "surface-container-highest": "#d3e4fe",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-fixed": "#00174b",
+            "inverse-surface": "#213145",
+            "tertiary-fixed": "#e1e0ff",
+            "primary-fixed": "#dee0ff",
+            "primary-container": "#141936",
+            "secondary": "#0051d5",
+            "outline-variant": "#c7c5ce",
+            "tertiary-container": "#07006c",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#c0c4ea",
+            "primary": "#000000",
+            "inverse-primary": "#c0c4ea"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.75rem",
+            "space-xs": "0.25rem",
+            "space-md": "0.875rem",
+            "gutter-mobile": "0.75rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.25rem",
+            "margin-mobile": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "display-hero-mobile": ["Plus Jakarta Sans"],
+            "display-hero": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-caps": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "display-hero-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.025em", "fontWeight": "800" }],
+            "display-hero": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-caps": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased font-body-md min-h-screen pb-24 selection:bg-secondary selection:text-on-secondary" data-new-gr-c-s-check-loaded="14.1349.0" data-gr-ext-installed="">
+<!-- Mobile Wrapper Container -->
+<div class="w-full max-w-md mx-auto min-h-screen flex flex-col relative bg-surface shadow-2xl">
+<!-- TopAppBar (from Shared Components JSON) -->
+<header class="sticky top-0 z-50 flex items-center justify-between px-margin-mobile py-space-sm w-full max-w-md mx-auto bg-surface/90 dark:bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/30 dark:border-outline/20 shadow-sm dark:shadow-none">
+<div class="flex items-center space-x-2">
+<button aria-label="Navigation Hub" class="p-1.5 rounded-full hover:bg-surface-container active:scale-95 transition-all text-on-surface" type="button">
+<span class="material-symbols-outlined text-[22px]">hub</span>
+</button>
+<span class="text-headline-md font-headline-md font-extrabold tracking-tight text-on-surface dark:text-inverse-on-surface">INFUZE</span>
+</div>
+<div class="flex items-center space-x-1">
+<div class="flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-secondary border border-secondary-fixed">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse mr-1.5"></span>
+<span class="text-label-caps font-label-caps uppercase">What-If Simulator</span>
+</div>
+<button aria-label="Notifications" class="p-1.5 rounded-full hover:bg-surface-container active:scale-95 transition-all text-on-surface" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 px-margin-mobile pt-space-md space-y-space-md">
+<!-- Search & Discovery Category Bar -->
+<section class="space-y-space-sm">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-outline text-[20px] pointer-events-none">search</span>
+<input class="w-full pl-9 pr-10 py-2 bg-surface-container-lowest border border-outline-variant/40 rounded-full text-body-md placeholder:text-outline/70 focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-all shadow-sm" placeholder="Search creators by name or niche" type="text">
+<button aria-label="Filter settings" class="absolute right-2.5 p-1 rounded-full text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+<!-- Filter Chips Carousel -->
+<div class="flex items-center space-x-2 overflow-x-auto no-scrollbar py-1 text-nowrap"><button class="px-3 py-1.5 rounded-full bg-primary-container text-on-primary font-headline-sm text-body-sm shadow-sm active:scale-95 transition-all">All</button><button class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-secondary/30 text-secondary font-headline-sm text-body-sm shadow-xs flex items-center gap-1 active:scale-95 transition-all"><span>💎</span> <span>Hidden Gems</span></button><button class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-on-surface-variant font-headline-sm text-body-sm flex items-center gap-1 active:scale-95 transition-all hover:border-secondary"><span>🚀</span> <span>Rising Creators</span></button><button class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-on-surface-variant font-headline-sm text-body-sm flex items-center gap-1 active:scale-95 transition-all hover:border-secondary"><span>🏷️</span> <span>Best Value</span></button><button class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-on-surface-variant font-headline-sm text-body-sm flex items-center gap-1 active:scale-95 transition-all hover:border-secondary"><span>📍</span> <span>Local Reach</span></button><button class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-on-surface-variant font-headline-sm text-body-sm flex items-center gap-1 active:scale-95 transition-all hover:border-secondary"><span>⚡</span> <span>Best Match</span></button><button class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-on-surface-variant font-headline-sm text-body-sm flex items-center gap-1 active:scale-95 transition-all hover:border-secondary"><span>🏆</span> <span>Proven Performers</span></button></div>
+</section>
+<!-- What-If Scenario Simulator Card / Drawer -->
+<section class="rounded-xl border border-secondary-fixed bg-surface-container-lowest shadow-md overflow-hidden relative transition-all">
+<div class="bg-gradient-to-r from-primary-container to-secondary-container px-space-md py-space-sm text-on-secondary flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-[20px] text-secondary-fixed">model_training</span>
+<span class="text-headline-sm font-headline-sm text-on-primary">What-If Scenario Simulator</span>
+</div>
+<span class="text-label-caps font-label-caps uppercase bg-on-secondary/15 px-2 py-0.5 rounded-full text-secondary-fixed font-semibold tracking-wider">Live Model</span>
+</div>
+<div class="p-space-md space-y-space-sm bg-gradient-to-b from-surface-container-low/50 to-surface-container-lowest">
+<!-- Test Action Header -->
+<div class="flex items-center justify-between border-b border-outline-variant/20 pb-2">
+<div>
+<p class="text-label-caps font-label-caps uppercase text-on-surface-variant tracking-wider">Active Experiment</p>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Test Creator Swap: Replace Creator B with Creator C</h2>
+</div>
+<button class="text-secondary p-1 rounded-full hover:bg-surface-container transition-colors" title="Simulation Controls">
+<span class="material-symbols-outlined text-[20px]">swap_horiz</span>
+</button>
+</div>
+<!-- Dynamic Delta Tags Bento Grid -->
+<div class="grid grid-cols-3 gap-2 pt-1">
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/30 flex flex-col justify-between">
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Reach Impact</span>
+<div class="mt-1 flex items-baseline gap-0.5">
+<span class="text-headline-sm font-headline-sm text-error font-bold">-7K</span>
+<span class="text-label-sm font-label-sm text-error/80">(-6%)</span>
+</div>
+<span class="text-label-caps font-label-caps text-outline mt-1 flex items-center">
+<span class="material-symbols-outlined text-[12px] text-error mr-0.5">trending_down</span> Audience
+              </span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-secondary-fixed flex flex-col justify-between shadow-xs">
+<span class="text-label-caps font-label-caps uppercase text-secondary font-semibold">Conversions</span>
+<div class="mt-1 flex items-baseline gap-0.5">
+<span class="text-headline-sm font-headline-sm text-secondary font-bold">+15</span>
+<span class="text-label-sm font-label-sm text-secondary font-semibold">(+18%)</span>
+</div>
+<span class="text-label-caps font-label-caps text-secondary/80 mt-1 flex items-center">
+<span class="material-symbols-outlined text-[12px] text-secondary mr-0.5">trending_up</span> Sales Lift
+              </span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant/30 flex flex-col justify-between">
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Budget Saved</span>
+<div class="mt-1">
+<span class="text-headline-sm font-headline-sm text-on-surface font-bold">Rs. 15,000</span>
+</div>
+<span class="text-label-caps font-label-caps text-outline mt-1 flex items-center">
+<span class="material-symbols-outlined text-[12px] text-secondary mr-0.5">savings</span> Surplus
+              </span>
+</div>
+</div>
+<!-- AI Recommendation Note Box -->
+<div class="p-2.5 rounded-lg bg-surface-container-high/60 border border-secondary-fixed/50 flex items-start space-x-2.5 mt-2">
+<span class="material-symbols-outlined text-secondary text-[20px] mt-0.5 flex-shrink-0">psychology</span>
+<div class="space-y-0.5">
+<span class="text-label-caps font-label-caps uppercase tracking-wider text-secondary font-bold">Infuze AI Forecast</span>
+<p class="text-body-sm font-body-sm text-on-surface font-medium leading-tight">
+                Swapping to Creator C increases conversion density by 18% within budget.
+              </p>
+</div>
+</div>
+<!-- Drawer Action Footer -->
+<div class="flex items-center justify-between pt-1">
+<button class="text-label-sm font-label-sm text-on-surface-variant flex items-center hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[16px] mr-1">history</span> Reset Baseline
+            </button>
+<button class="px-3 py-1 rounded-full bg-primary-container text-on-primary text-label-sm font-label-sm font-semibold active:scale-95 transition-all shadow-xs flex items-center gap-1">
+              Apply Scenario
+              <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Section Title & Roster Status -->
+<div class="flex items-center justify-between pt-1">
+<div>
+<h2 class="text-headline-md font-headline-md font-bold text-on-surface">Curated Creators</h2>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Ranked by campaign affinity &amp; projected ROAS</p>
+</div>
+<span class="text-label-caps font-label-caps px-2 py-1 rounded bg-surface-container text-on-surface-variant font-semibold">3 Candidates</span>
+</div>
+<!-- Marketplace Creator Cards List -->
+<section class="space-y-space-md">
+<!-- Card 1: Mehak Tariq -->
+<article class="p-space-md rounded-xl bg-surface-container-lowest border border-outline-variant/40 shadow-xs hover:border-secondary transition-all space-y-3">
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-3">
+<div class="relative w-12 h-12 rounded-full overflow-hidden border border-outline-variant/30 flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Close-up professional studio portrait of Mehak Tariq, a stylish South Asian digital creator in modern minimalist lighting with subtle warm tones, crisp sharpness, professional editorial quality, neutral clean background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzs-ME9uLM0NbDdY7pohX-8tdNe8miRUtL-kbhB6yYSCxeSdG789Ahl1WC8zFC2tSWCJKsz-DOKPtRNIzYTN5ShPPAuj9Ylz3hhXiKKWGgiz35sgwzSGJIkfEqGEWbu-SxGg2HtEvIOjHw1KL0Dhe2MEJYpq0OXCbg7gaOGXASflL2kXR9jKURHi6FLUXVlH1vN7I60EBQdQG6QDR-FhZPcfxWV6d5pRr_Q6KH1sM_SxjbVlCIqYu2">
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-secondary rounded-full border-2 border-surface-container-lowest"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Mehak Tariq</h3>
+<span class="material-symbols-outlined text-secondary text-[16px]" title="Verified Creator">verified</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Beauty &amp; Lifestyle Tech • Islamabad</p>
+</div>
+</div>
+<!-- Badge: 💎 Hidden Gem -->
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-caps font-label-caps font-bold flex items-center gap-1 border border-secondary/20">
+              💎 Hidden Gem
+            </span>
+</div>
+<!-- Creator Metrics Grid -->
+<div class="grid grid-cols-4 gap-1.5 py-2 px-2.5 rounded-lg bg-surface-container-low border border-outline-variant/20">
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Audience</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">45K</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Engage</span>
+<p class="text-headline-sm font-headline-sm font-bold text-secondary">7.2%</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Exp. ROI</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">3.1x</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Cost</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">Rs. 22K</p>
+</div>
+</div>
+<!-- Action Buttons Bar -->
+<div class="flex items-center justify-between pt-1 gap-2">
+<button class="flex-1 py-1.5 px-2 rounded-full border border-outline-variant/60 text-on-surface font-headline-sm text-label-sm hover:bg-surface-container active:scale-95 transition-all text-center flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[15px]">compare_arrows</span> Compare
+            </button>
+<button class="flex-1 py-1.5 px-2 rounded-full border border-outline-variant/60 text-on-surface font-headline-sm text-label-sm hover:bg-surface-container active:scale-95 transition-all text-center flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[15px]">bookmark_add</span> Shortlist
+            </button>
+<button class="flex-1 py-1.5 px-2 rounded-full bg-secondary text-on-secondary font-headline-sm text-label-sm active:scale-95 transition-all text-center flex items-center justify-center gap-1 shadow-xs font-semibold">
+<span class="material-symbols-outlined text-[15px]">model_training</span> Simulate
+            </button>
+</div>
+</article>
+<!-- Card 2: Daniyal Sheikh -->
+<article class="p-space-md rounded-xl bg-surface-container-lowest border border-outline-variant/40 shadow-xs hover:border-secondary transition-all space-y-3">
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-3">
+<div class="relative w-12 h-12 rounded-full overflow-hidden border border-outline-variant/30 flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Editorial headshot of Daniyal Sheikh, a young charismatic male content creator wearing casual tech apparel against an architecturally clean urban studio backdrop, high key natural lighting, ultra-sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAup3eyAG-vauYHWB6GsWPthiT954nJKWfKg4zEf_-2sfeXDFS9TuI0X1d7BQa1EWz4rK26UspY9A_tkQBhO8MZdibABcbkEEjGUoLZGFnbL1AwbIIzQrl6ogmKBKMrA2guEcFqejKaS45AJJSZsosXFzy21qzCaP4lOyBgJ0IgyO1qe_LlSVvreiJt18qdPmRcL2hIoSjNdmkMYCucrOidMrVVh3WKauApy18WeG8TrpWZD8hw28cs">
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-secondary rounded-full border-2 border-surface-container-lowest"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Daniyal Sheikh</h3>
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Consumer Gadgets • Lahore</p>
+</div>
+</div>
+<!-- Badge: 🚀 Rising Creator -->
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface text-label-caps font-label-caps font-bold flex items-center gap-1 border border-outline-variant/40">
+              🚀 Rising Creator
+            </span>
+</div>
+<!-- Creator Metrics Grid -->
+<div class="grid grid-cols-4 gap-1.5 py-2 px-2.5 rounded-lg bg-surface-container-low border border-outline-variant/20">
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Followers</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">85K</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Velocity</span>
+<p class="text-headline-sm font-headline-sm font-bold text-secondary">+34%</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Engage</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">5.8%</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Cost</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">Rs. 38K</p>
+</div>
+</div>
+<!-- Action Buttons Bar -->
+<div class="flex items-center justify-between pt-1 gap-2">
+<button class="flex-1 py-1.5 px-2 rounded-full border border-outline-variant/60 text-on-surface font-headline-sm text-label-sm hover:bg-surface-container active:scale-95 transition-all text-center flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[15px]">compare_arrows</span> Compare
+            </button>
+<button class="flex-1 py-1.5 px-2 rounded-full border border-outline-variant/60 text-on-surface font-headline-sm text-label-sm hover:bg-surface-container active:scale-95 transition-all text-center flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[15px]">bookmark_add</span> Shortlist
+            </button>
+<button class="flex-1 py-1.5 px-2 rounded-full bg-secondary text-on-secondary font-headline-sm text-label-sm active:scale-95 transition-all text-center flex items-center justify-center gap-1 shadow-xs font-semibold">
+<span class="material-symbols-outlined text-[15px]">model_training</span> Simulate
+            </button>
+</div>
+</article>
+<!-- Card 3: Sara Vance -->
+<article class="p-space-md rounded-xl bg-surface-container-lowest border border-outline-variant/40 shadow-xs hover:border-secondary transition-all space-y-3">
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-3">
+<div class="relative w-12 h-12 rounded-full overflow-hidden border border-outline-variant/30 flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="High-fashion modern portrait of Sara Vance, confident creative leader with sleek styling, soft rim lighting, ultra-clean studio background with minimalist aesthetic, sharp contrast and balanced color harmony." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKD-LlkThG1VON5Az76YcKTZZZU6CB6XgtYXlHn2CQAcAzNIh8FUhbpjKWxJtwp7nn0Mr6aEctixSltI_oWEaFlD06VYszF_XHpps5z3w-fyrXFK4bswvjQ1bjBovQFrznGDc7uxgmtRI-LMBehBEV6Jp98K3tggY7hUAIDa-w3iopYL833DrQlXlAm_Ok33S09dSR6QWfSkp8gBO-a4xC03X9CAKVqgs55m5rcNNLRjZk8Y0cxKC5">
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-secondary rounded-full border-2 border-surface-container-lowest"></span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<h3 class="text-headline-sm font-headline-sm font-bold text-on-surface">Sara Vance</h3>
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+</div>
+<p class="text-label-sm font-label-sm text-on-surface-variant">Global Fashion &amp; FinTech • Karachi</p>
+</div>
+</div>
+<!-- Badge: 🏆 Proven Performer -->
+<span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface text-label-caps font-label-caps font-bold flex items-center gap-1 border border-outline-variant/40">
+              🏆 Proven Performer
+            </span>
+</div>
+<!-- Creator Metrics Grid -->
+<div class="grid grid-cols-4 gap-1.5 py-2 px-2.5 rounded-lg bg-surface-container-low border border-outline-variant/20">
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Followers</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">160K</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Reliability</span>
+<p class="text-headline-sm font-headline-sm font-bold text-secondary">96%</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Avg ROAS</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">4.2x</p>
+</div>
+<div>
+<span class="text-label-caps font-label-caps uppercase text-on-surface-variant">Cost</span>
+<p class="text-headline-sm font-headline-sm font-bold text-on-surface">Rs. 65K</p>
+</div>
+</div>
+<!-- Action Buttons Bar -->
+<div class="flex items-center justify-between pt-1 gap-2">
+<button class="flex-1 py-1.5 px-2 rounded-full border border-outline-variant/60 text-on-surface font-headline-sm text-label-sm hover:bg-surface-container active:scale-95 transition-all text-center flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[15px]">compare_arrows</span> Compare
+            </button>
+<button class="flex-1 py-1.5 px-2 rounded-full border border-outline-variant/60 text-on-surface font-headline-sm text-label-sm hover:bg-surface-container active:scale-95 transition-all text-center flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[15px]">bookmark_add</span> Shortlist
+            </button>
+<button class="flex-1 py-1.5 px-2 rounded-full bg-secondary text-on-secondary font-headline-sm text-label-sm active:scale-95 transition-all text-center flex items-center justify-center gap-1 shadow-xs font-semibold">
+<span class="material-symbols-outlined text-[15px]">model_training</span> Simulate
+            </button>
+</div>
+</article>
+</section>
+<!-- Quick Market Insights Footer Banner -->
+<div class="p-3 rounded-lg bg-surface-container border border-outline-variant/30 flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">auto_graph</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Inventory dynamically recalculated every 15m.</span>
+</div>
+<button class="text-secondary font-label-caps uppercase font-bold hover:underline">
+          Rules
+        </button>
+</div>
+</main>
+<!-- BottomNavBar (from Shared Components JSON - 'Market' active) -->
+<div class="fixed bottom-16 left-0 right-0 z-50 px-margin-mobile max-w-md mx-auto pointer-events-none"><div class="bg-surface-container-lowest/95 backdrop-blur-md border border-secondary-fixed shadow-lg rounded-xl p-2.5 flex items-center justify-between pointer-events-auto"><div class="flex items-center space-x-2"><span class="material-symbols-outlined text-secondary text-[20px]">compare_arrows</span><div><p class="text-body-sm font-semibold text-on-surface leading-tight">Compare</p><p class="text-label-caps font-label-caps text-on-surface-variant">2 creators selected</p></div></div><div class="flex items-center space-x-2"><button type="button" class="text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface px-2 py-1 transition-colors active:scale-95">Clear</button><button type="button" class="px-3 py-1.5 rounded-full bg-primary-container text-on-primary text-label-sm font-label-sm font-semibold active:scale-95 transition-all shadow-xs flex items-center gap-1">Compare Now <span class="material-symbols-outlined text-[14px]">arrow_forward</span></button></div></div></div><nav class="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around px-space-xs py-space-xs w-full max-w-md mx-auto bg-surface/95 dark:bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant/30 dark:border-outline/20 shadow-lg dark:shadow-none"><button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline py-space-xs active:scale-95 transition-transform duration-150 hover:text-secondary dark:hover:text-secondary-fixed" type="button"><span class="material-symbols-outlined text-[22px]">home</span><span class="text-label-sm font-label-sm font-medium tracking-tight">Home</span></button><button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline py-space-xs active:scale-95 transition-transform duration-150 hover:text-secondary dark:hover:text-secondary-fixed" type="button"><span class="material-symbols-outlined text-[22px]">campaign</span><span class="text-label-sm font-label-sm font-medium tracking-tight">Campaigns</span></button><button class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed font-semibold py-space-xs active:scale-95 transition-transform duration-150" type="button"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">storefront</span><span class="text-label-sm font-label-sm font-semibold tracking-tight">Marketplace</span></button><button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline py-space-xs active:scale-95 transition-transform duration-150 hover:text-secondary dark:hover:text-secondary-fixed" type="button"><span class="material-symbols-outlined text-[22px]">handshake</span><span class="text-label-sm font-label-sm font-medium tracking-tight">Deals</span></button><button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline py-space-xs active:scale-95 transition-transform duration-150 hover:text-secondary dark:hover:text-secondary-fixed" type="button"><span class="material-symbols-outlined text-[22px]">account_circle</span><span class="text-label-sm font-label-sm font-medium tracking-tight">Profile</span></button></nav>
+</div>
+
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration></html>

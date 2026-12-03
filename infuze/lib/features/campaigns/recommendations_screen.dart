@@ -1,0 +1,265 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/api_client.dart';
+import '../../core/theme/theme.dart';
+import '../../shared/widgets/widgets.dart';
+import '../intelligence/creator_intelligence_screen.dart';
+import 'campaign_models.dart';
+import 'campaign_repository.dart';
+import 'match_detail_screen.dart';
+import 'match_widgets.dart';
+import 'shortlist_screen.dart';
+
+/// AI Recommendations (UC-07) — built from docs/ui/03_ai_matching_explainable_prediction.
+class RecommendationsScreen extends ConsumerWidget {
+  const RecommendationsScreen({super.key, required this.campaignId});
+
+  final String campaignId;
+
+  Future<void> _toggle(
+    BuildContext context,
+    WidgetRef ref,
+    CreatorMatch m,
+  ) async {
+    try {
+      await ref
+          .read(recommendationsProvider(campaignId).notifier)
+          .toggleShortlist(m);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                m.shortlisted
+                    ? 'Removed ${m.creator.displayName} from the shortlist'
+                    : 'Added ${m.creator.displayName} to the shortlist',
+              ),
+            ),
+          );
+      }
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
+  void _openDetail(BuildContext context, CreatorMatch m) =>
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) =>
+              MatchDetailScreen(campaignId: campaignId, matchId: m.id),
+        ),
+      );
+
+  void _openProfile(BuildContext context, WidgetRef ref, CreatorMatch m) =>
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => CreatorIntelligenceScreen(
+            creatorId: m.creatorId,
+            audienceFit: m.component('audience')?.score,
+            shortlisted: m.shortlisted,
+            onShortlist: () => ref
+                .read(recommendationsProvider(campaignId).notifier)
+                .toggleShortlist(
+                  ref
+                      .read(recommendationsProvider(campaignId))
+                      .value!
+                      .matches
+                      .firstWhere((x) => x.id == m.id),
+                ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(recommendationsProvider(campaignId));
+    final shortlisted =
+        value.value?.matches.where((m) => m.shortlisted).length ?? 0;
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        titleSpacing: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'AI PREDICTION ENGINE',
+              style: AppTextStyles.labelCaps.copyWith(
+                color: AppColors.secondary,
+              ),
+            ),
+            Text('Recommendations', style: AppTextStyles.headlineMd),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Shortlist',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ShortlistScreen(campaignId: campaignId),
+              ),
+            ),
+            icon: Badge(
+              isLabelVisible: shortlisted > 0,
+              label: Text('$shortlisted'),
+              backgroundColor: AppColors.secondary,
+              child: const Icon(Icons.bookmarks_outlined),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Run matching again',
+            onPressed: value.isLoading
+                ? null
+                : () => ref
+                      .read(recommendationsProvider(campaignId).notifier)
+                      .run(),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: switch (value) {
+        AsyncData(:final value) => _List(
+          data: value,
+          onShortlist: (m) => _toggle(context, ref, m),
+          onOpen: (m) => _openDetail(context, m),
+          onProfile: (m) => _openProfile(context, ref, m),
+        ),
+        AsyncError(:final error) => ErrorRetry(
+          message: error.toString(),
+          onRetry: () => ref.invalidate(recommendationsProvider(campaignId)),
+        ),
+        _ => const _Matching(),
+      },
+    );
+  }
+}
+
+class _List extends StatelessWidget {
+  const _List({
+    required this.data,
+    required this.onShortlist,
+    required this.onOpen,
+    required this.onProfile,
+  });
+
+  final Recommendations data;
+  final void Function(CreatorMatch) onShortlist;
+  final void Function(CreatorMatch) onOpen;
+  final void Function(CreatorMatch) onProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = data.matches;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.marginMobile,
+        AppSpacing.sm,
+        AppSpacing.marginMobile,
+        AppSpacing.xl,
+      ),
+      children: [
+        CampaignParamsCard(
+          campaign: data.campaign,
+          trailing: StatusPill.info(label: '${matches.length} matches'),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (matches.isEmpty)
+          const AppCard(child: Text('No creators matched this campaign yet.'))
+        else ...[
+          MatchDetailCard(
+            match: matches.first,
+            highlight: true,
+            onShortlist: () => onShortlist(matches.first),
+            onViewProfile: () => onProfile(matches.first),
+          ),
+          if (matches.length > 1) ...[
+            const SizedBox(height: AppSpacing.lg),
+            SectionHeader(
+              title: 'More matches',
+              count: '${matches.length - 1}',
+            ),
+            for (final m in matches.skip(1)) ...[
+              MatchRow(
+                match: m,
+                onTap: () => onOpen(m),
+                onShortlist: () => onShortlist(m),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ],
+          if ((data.excludedHighRisk ?? 0) > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: InfoNote(
+                icon: Icons.gpp_maybe_outlined,
+                text:
+                    '${data.excludedHighRisk} high-risk creators (possible fake '
+                    'followers or bought engagement) were left out.',
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Shown while matching runs (can take a few seconds).
+class _Matching extends StatelessWidget {
+  const _Matching();
+
+  @override
+  Widget build(BuildContext context) {
+    const steps = [
+      'Building requirement profile',
+      'Scoring creators on 7 factors',
+      'Predicting reach, engagement and conversions',
+      'Writing explanations',
+    ];
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.margin),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: 48,
+              height: 48,
+              child: CircularProgressIndicator(strokeWidth: 3),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text('Finding your best creators', style: AppTextStyles.headlineMd),
+            const SizedBox(height: AppSpacing.md),
+            for (final s in steps)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.auto_awesome,
+                      size: 14,
+                      color: AppColors.secondary,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      s,
+                      style: AppTextStyles.bodySm.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

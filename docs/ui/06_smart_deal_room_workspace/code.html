@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>INFUZE - Smart Deal Room</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#cbdbf5",
+            "on-tertiary-container": "#7073ff",
+            "on-surface-variant": "#46464d",
+            "error": "#ba1a1a",
+            "tertiary": "#000000",
+            "surface-variant": "#d3e4fe",
+            "on-primary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-container": "#fefcff",
+            "on-primary-fixed": "#141936",
+            "secondary-fixed": "#dbe1ff",
+            "on-tertiary-fixed": "#07006c",
+            "on-tertiary": "#ffffff",
+            "outline": "#77767e",
+            "on-primary-fixed-variant": "#404564",
+            "surface": "#f8f9ff",
+            "background": "#f8f9ff",
+            "on-tertiary-fixed-variant": "#2f2ebe",
+            "on-surface": "#0b1c30",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#0b1c30",
+            "tertiary-fixed-dim": "#c0c1ff",
+            "secondary-container": "#316bf3",
+            "on-primary-container": "#7d82a5",
+            "surface-container-high": "#dce9ff",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed-dim": "#b4c5ff",
+            "on-secondary-fixed-variant": "#003ea8",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-tint": "#585c7d",
+            "surface-container-highest": "#d3e4fe",
+            "surface-bright": "#f8f9ff",
+            "on-secondary-fixed": "#00174b",
+            "inverse-surface": "#213145",
+            "tertiary-fixed": "#e1e0ff",
+            "primary-fixed": "#dee0ff",
+            "primary-container": "#141936",
+            "secondary": "#0051d5",
+            "outline-variant": "#c7c5ce",
+            "tertiary-container": "#07006c",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#c0c4ea",
+            "primary": "#000000",
+            "inverse-primary": "#c0c4ea"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.75rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "0.875rem",
+            "gutter-mobile": "0.75rem",
+            "margin": "1.5rem",
+            "space-lg": "1.25rem",
+            "margin-mobile": "1rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "display-hero-mobile": ["Plus Jakarta Sans"],
+            "display-hero": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-caps": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "display-hero-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.025em", "fontWeight": "800" }],
+            "display-hero": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-caps": ["10px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased min-h-screen pb-36 selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- Mobile Shell Wrapper -->
+<div class="max-w-md mx-auto relative min-h-screen bg-surface flex flex-col shadow-2xl">
+<!-- TopAppBar Component (from JSON anchor) -->
+<header class="sticky top-0 z-50 flex items-center justify-between px-margin-mobile py-space-sm w-full max-w-md mx-auto bg-surface/90 backdrop-blur-md shadow-sm border-b border-outline-variant/30">
+<div class="flex items-center space-x-2">
+<button aria-label="Brand Hub" class="flex items-center justify-center p-1 rounded-full hover:bg-surface-container active:scale-95 transition-all text-on-surface">
+<span class="material-symbols-outlined text-headline-md leading-none" data-icon="hub">hub</span>
+</button>
+<span class="text-headline-md font-headline-md font-extrabold tracking-tight text-on-surface">INFUZE</span>
+</div>
+<div class="flex items-center space-x-1">
+<button aria-label="Notifications" class="relative flex items-center justify-center p-2 rounded-full hover:bg-surface-container active:scale-95 transition-all text-on-surface">
+<span class="material-symbols-outlined text-headline-md" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-margin-mobile pt-space-md space-y-space-md">
+<!-- Context Subheader & Live Status Badge -->
+<section class="flex flex-col space-y-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="text-headline-sm font-headline-sm text-on-surface">Smart Deal Room</span>
+<span class="text-label-md font-label-md text-secondary">@aylastyle</span>
+</div>
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-full bg-secondary-container/10 border border-secondary/30 text-secondary text-label-caps font-label-caps">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary mr-1 animate-pulse"></span>
+            DELIVERABLE IN REVIEW
+          </span>
+</div>
+</section>
+<!-- Campaign Agreement Summary Banner -->
+<section class="bg-surface-container-lowest border border-outline-variant/40 rounded-DEFAULT p-space-md shadow-sm">
+<div class="flex items-start justify-between">
+<div class="space-y-1">
+<div class="text-label-caps font-label-caps text-on-surface-variant">ACTIVE CONTRACT TERMS</div>
+<div class="text-body-md font-body-md font-semibold text-on-surface">
+              2x Instagram Reels, 3x Stories • Rs. 50,000 • Due Oct 24
+            </div>
+</div>
+<span class="material-symbols-outlined text-secondary" data-icon="verified">verified</span>
+</div>
+</section>
+<!-- AI Deal Insight Box -->
+<section class="bg-surface-container-low border border-secondary-fixed/80 rounded-DEFAULT p-space-md relative overflow-hidden">
+<div class="flex items-start space-x-space-sm">
+<div class="w-7 h-7 rounded-full bg-secondary-fixed flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-secondary text-headline-sm" data-icon="psychology">psychology</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center space-x-2">
+<span class="text-label-caps font-label-caps text-secondary font-bold">AI DEAL INSIGHT</span>
+<span class="text-label-sm font-label-sm bg-secondary-fixed px-1.5 py-0.2 rounded text-on-secondary-fixed font-semibold">+94% Value Score</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface">
+<strong class="font-semibold text-on-surface">Negotiation Advisory:</strong> Proposed Rs. 50,000 is 4% below historical niche average for 40K expected reach. Fair market value with strong ROI index.
+            </p>
+</div>
+</div>
+</section>
+<!-- Deliverables Workflow Tabs / Tracker -->
+<section class="space-y-space-xs">
+<div class="text-label-caps font-label-caps text-on-surface-variant">DELIVERABLES PIPELINE</div>
+<div class="grid grid-cols-4 gap-1 p-1 bg-surface-container rounded-DEFAULT border border-outline-variant/30 text-center">
+<!-- Draft -->
+<div class="py-space-xs rounded-md text-label-sm font-label-sm text-on-surface-variant flex flex-col items-center">
+<span>Draft</span>
+<span class="material-symbols-outlined text-body-sm text-outline" data-icon="check_circle">check_circle</span>
+</div>
+<!-- Submitted -->
+<div class="py-space-xs rounded-md text-label-sm font-label-sm text-on-surface-variant flex flex-col items-center">
+<span>Submitted</span>
+<span class="material-symbols-outlined text-body-sm text-secondary" data-icon="check_circle">check_circle</span>
+</div>
+<!-- Under Review (Active) -->
+<div class="py-space-xs rounded-md text-label-sm font-label-sm bg-surface-container-lowest text-secondary shadow-sm font-bold flex flex-col items-center">
+<span>Under Review</span>
+<span class="w-2 h-2 rounded-full bg-secondary mt-1"></span>
+</div>
+<!-- Approved / Published -->
+<div class="py-space-xs rounded-md text-label-sm font-label-sm text-on-surface-variant/70 flex flex-col items-center">
+<span>Published</span>
+<span class="material-symbols-outlined text-body-sm text-outline-variant" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</div>
+</div>
+</section>
+<!-- Active Submission Card -->
+<section class="bg-surface-container-lowest border border-outline-variant/40 rounded-DEFAULT overflow-hidden shadow-sm space-y-space-md p-space-md">
+<div class="flex items-center justify-between border-b border-outline-variant/20 pb-space-sm">
+<div>
+<span class="text-label-caps font-label-caps text-secondary font-bold">SUBMISSION 1 OF 2</span>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">Reel 01 - Product Unboxing &amp; Summer Routine</h2>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant">42 sec</span>
+</div>
+<!-- Video Thumbnail Preview -->
+<div class="relative w-full h-52 rounded-DEFAULT overflow-hidden bg-inverse-surface group cursor-pointer border border-outline-variant/30 shadow-inner">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="A modern, high-key lifestyle beauty influencer unboxing a sleek luxury skincare package on a sunlit minimalist vanity desk. The bright daylight creates crisp natural highlights and rich textures in an ultra-clean, modern aesthetic with soft royal blue accent elements and refined neutral studio lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYBh_v5VYiLz5hXMLmL6sPoMOpP04cMR01YXR-lmKH6N5h7kjKkYldZJ4AbknRKrTUDpQJwTdnRKXoQGWjusWgFcttVvoaRP5rey6-mtyI12V14W8tPu1RrBgOqi3BWZXexzl_AwFEFywJg5axRL4Fn8hOIZfHvDLPVEaANBOivQ_aETtQ39AiA_BeIlSiRd-t0YLiuVpqK-7aTOtVRQSgygo-2Oq2s23KN0zic2xJzev_9FsIuLUn"/>
+<div class="absolute inset-0 bg-primary/25 flex items-center justify-center">
+<div class="w-12 h-12 rounded-full bg-surface-container-lowest/90 backdrop-blur-md flex items-center justify-center shadow-lg group-hover:scale-110 active:scale-95 transition-all text-secondary">
+<span class="material-symbols-outlined text-headline-lg ml-0.5" data-icon="play_arrow" data-weight="fill">play_arrow</span>
+</div>
+</div>
+<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-primary/70 backdrop-blur-sm text-on-primary text-label-caps font-label-caps">
+            HD 1080p • 9:16
+          </div>
+</div>
+<!-- Caption and Hashtags Inspection -->
+<div class="bg-surface-container-low rounded-DEFAULT p-space-sm border border-outline-variant/30 space-y-1">
+<div class="text-label-caps font-label-caps text-on-surface-variant flex items-center justify-between">
+<span>CAPTION &amp; HASHTAGS</span>
+<button class="text-secondary hover:underline text-label-sm font-label-sm flex items-center space-x-1">
+<span class="material-symbols-outlined text-label-sm" data-icon="content_copy">content_copy</span>
+<span>Copy</span>
+</button>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface leading-relaxed">
+            "My summer skin formula with @infuze GlowSerum! Lightweight, all-day hydration without the stickiness. Tap the link in bio for 20% off code AYLA20 ✨ #SummerGlow #SkincareRoutine #Ad"
+          </p>
+</div>
+<!-- Structured Revision Action Area -->
+<div class="space-y-space-sm pt-space-xs">
+<div class="text-label-caps font-label-caps text-on-surface-variant">QUICK REJECTION TAGS (SELECT TO ANNOTATE)</div>
+<div class="flex flex-wrap gap-1.5" id="tags-container">
+<button class="px-space-sm py-1 rounded-full text-label-sm font-label-sm border border-outline-variant/60 bg-surface-container-low text-on-surface hover:border-secondary transition-colors" onclick="this.classList.toggle('bg-secondary'); this.classList.toggle('text-on-secondary'); this.classList.toggle('border-secondary');">
+              Product Visibility
+            </button>
+<button class="px-space-sm py-1 rounded-full text-label-sm font-label-sm border border-outline-variant/60 bg-surface-container-low text-on-surface hover:border-secondary transition-colors" onclick="this.classList.toggle('bg-secondary'); this.classList.toggle('text-on-secondary'); this.classList.toggle('border-secondary');">
+              CTA Clarity
+            </button>
+<button class="px-space-sm py-1 rounded-full text-label-sm font-label-sm border border-outline-variant/60 bg-surface-container-low text-on-surface hover:border-secondary transition-colors" onclick="this.classList.toggle('bg-secondary'); this.classList.toggle('text-on-secondary'); this.classList.toggle('border-secondary');">
+              Branding Timing
+            </button>
+<button class="px-space-sm py-1 rounded-full text-label-sm font-label-sm border border-outline-variant/60 bg-surface-container-low text-on-surface hover:border-secondary transition-colors" onclick="this.classList.toggle('bg-secondary'); this.classList.toggle('text-on-secondary'); this.classList.toggle('border-secondary');">
+              Audio Quality
+            </button>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col space-y-2 pt-space-xs">
+<!-- Secondary Action -->
+<button class="w-full py-2.5 px-4 rounded-full border border-outline-variant/60 bg-surface text-on-surface hover:bg-surface-container active:scale-[0.98] transition-all text-headline-sm font-headline-sm font-semibold flex items-center justify-center space-x-1.5 shadow-sm">
+<span class="material-symbols-outlined text-headline-sm text-outline" data-icon="edit_note">edit_note</span>
+<span>Request Structured Revision</span>
+</button>
+<!-- Primary Action (Deep Navy) -->
+<button class="w-full py-3 px-4 rounded-full bg-primary-container text-on-primary hover:opacity-95 active:scale-[0.98] transition-all text-headline-sm font-headline-sm font-semibold flex items-center justify-center space-x-2 shadow-[0_8px_20px_-4px_rgba(10,15,44,0.24)]">
+<span class="material-symbols-outlined text-headline-sm text-secondary-fixed" data-icon="task_alt">task_alt</span>
+<span>Approve &amp; Schedule Post</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Quick Chat Floating Interaction Area -->
+<section class="bg-surface-container-lowest border border-outline-variant/40 rounded-DEFAULT p-2 shadow-sm flex items-center space-x-2">
+<div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined text-headline-sm" data-icon="chat_bubble">chat_bubble</span>
+</div>
+<input class="flex-1 text-body-sm font-body-sm bg-transparent border-0 focus:ring-0 text-on-surface placeholder:text-outline p-0" placeholder="Message Ayla regarding deliverable..." type="text"/>
+<button aria-label="Send Message" class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-headline-sm" data-icon="send">send</span>
+</button>
+</section>
+</main>
+<!-- BottomNavBar Component (from JSON anchor) -->
+<!-- Destination count: 5 | Active: 'Deals' (index 3) -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around px-space-xs py-space-xs w-full max-w-md mx-auto bg-surface/95 backdrop-blur-md border-t border-outline-variant/30 shadow-lg">
+<!-- Tab 1: Intelligence -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-secondary active:scale-95 transition-transform" href="#intelligence">
+<span class="material-symbols-outlined text-headline-md leading-none" data-icon="psychology">psychology</span>
+<span class="text-label-sm font-label-sm font-medium tracking-tight mt-1">Intelligence</span>
+</a>
+<!-- Tab 2: Optimizer -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-secondary active:scale-95 transition-transform" href="#optimizer">
+<span class="material-symbols-outlined text-headline-md leading-none" data-icon="tune">tune</span>
+<span class="text-label-sm font-label-sm font-medium tracking-tight mt-1">Optimizer</span>
+</a>
+<!-- Tab 3: Market -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-secondary active:scale-95 transition-transform" href="#market">
+<span class="material-symbols-outlined text-headline-md leading-none" data-icon="storefront">storefront</span>
+<span class="text-label-sm font-label-sm font-medium tracking-tight mt-1">Market</span>
+</a>
+<!-- Tab 4: Deals (ACTIVE - Strict Semantic Target) -->
+<a class="flex flex-col items-center justify-center text-secondary font-semibold py-space-xs active:scale-95 transition-transform" href="#deals">
+<span class="material-symbols-outlined text-headline-md leading-none" data-icon="handshake" data-weight="fill">handshake</span>
+<span class="text-label-sm font-label-sm font-medium tracking-tight mt-1">Deals</span>
+</a>
+<!-- Tab 5: Analytics -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-space-xs hover:text-secondary active:scale-95 transition-transform" href="#analytics">
+<span class="material-symbols-outlined text-headline-md leading-none" data-icon="insights">insights</span>
+<span class="text-label-sm font-label-sm font-medium tracking-tight mt-1">Analytics</span>
+</a>
+</nav>
+</div>
+</body></html>

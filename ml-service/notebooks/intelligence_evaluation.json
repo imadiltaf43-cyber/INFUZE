@@ -1,0 +1,147 @@
+{
+  "generated_at": "2026-12-03T16:55:44+00:00",
+  "model_version": "intel-1.0",
+  "creators": 320,
+  "planted_fakes": 16,
+  "segmentation": {
+    "algorithm": "K-Means on standardised [log followers, 6-month growth, engagement vs the expected level for the account size], fitted on creators not flagged HIGH risk (302 of 320)",
+    "silhouette_by_k": {
+      "2": 0.3691,
+      "3": 0.2976,
+      "4": 0.3277,
+      "5": 0.3167,
+      "6": 0.3082,
+      "7": 0.3081,
+      "8": 0.3071
+    },
+    "chosen_k": 4,
+    "chosen_silhouette": 0.3277,
+    "segments": {
+      "Emerging Creator": {
+        "creators": 92,
+        "share_generated_as_rising": 0.04,
+        "median_followers": 20426,
+        "median_growth_6m_pct": 2.6,
+        "median_engagement_rate_pct": 2.94
+      },
+      "Engaged Niche Creator": {
+        "creators": 86,
+        "share_generated_as_rising": 0.07,
+        "median_followers": 57280,
+        "median_growth_6m_pct": 3.1,
+        "median_engagement_rate_pct": 4.92
+      },
+      "Established Star": {
+        "creators": 81,
+        "share_generated_as_rising": 0.09,
+        "median_followers": 747785,
+        "median_growth_6m_pct": 3.3,
+        "median_engagement_rate_pct": 1.76
+      },
+      "Rising Creator": {
+        "creators": 61,
+        "share_generated_as_rising": 0.8,
+        "median_followers": 75542,
+        "median_growth_6m_pct": 47.0,
+        "median_engagement_rate_pct": 3.2
+      }
+    }
+  },
+  "anomaly_detection": {
+    "algorithm": "Isolation Forest (300 trees) + rule signals",
+    "roc_auc_isolation_forest_score": 0.9998,
+    "methods": {
+      "Isolation Forest alone (top 5% anomaly score)": {
+        "precision": 0.941,
+        "recall": 1.0,
+        "f1": 0.97,
+        "flagged": 17,
+        "confusion_matrix [[TN, FP], [FN, TP]]": [
+          [
+            303,
+            1
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "Rules alone (2+ risk signals)": {
+        "precision": 1.0,
+        "recall": 0.938,
+        "f1": 0.968,
+        "flagged": 15,
+        "confusion_matrix [[TN, FP], [FN, TP]]": [
+          [
+            304,
+            0
+          ],
+          [
+            1,
+            15
+          ]
+        ]
+      },
+      "Combined risk level = HIGH": {
+        "precision": 0.889,
+        "recall": 1.0,
+        "f1": 0.941,
+        "flagged": 18,
+        "confusion_matrix [[TN, FP], [FN, TP]]": [
+          [
+            302,
+            2
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      },
+      "Combined risk level = HIGH or MEDIUM": {
+        "precision": 0.327,
+        "recall": 1.0,
+        "f1": 0.492,
+        "flagged": 49,
+        "confusion_matrix [[TN, FP], [FN, TP]]": [
+          [
+            271,
+            33
+          ],
+          [
+            0,
+            16
+          ]
+        ]
+      }
+    },
+    "planted_pattern_detection": {
+      "follower_spike": {
+        "creators": 13,
+        "flagged_high": 13
+      },
+      "like_inflation": {
+        "creators": 15,
+        "flagged_high": 15
+      },
+      "low_reach": {
+        "creators": 12,
+        "flagged_high": 12
+      },
+      "foreign_audience": {
+        "creators": 16,
+        "flagged_high": 16
+      }
+    },
+    "risk_level_counts": {
+      "LOW": 271,
+      "MEDIUM": 31,
+      "HIGH": 18
+    }
+  },
+  "overall_score": {
+    "genuine_median": 57.0,
+    "fake_median": 12.1
+  }
+}

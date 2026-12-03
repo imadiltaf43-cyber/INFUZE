@@ -1,0 +1,48 @@
+{
+  "niches": ["Beauty", "Fashion", "Food", "Tech", "Fitness", "Travel", "Lifestyle", "Gaming", "Education", "Comedy", "Parenting", "Finance"],
+  "relatedNiches": {
+    "Beauty": ["Fashion", "Lifestyle"],
+    "Fashion": ["Beauty", "Lifestyle"],
+    "Food": ["Lifestyle", "Travel", "Parenting"],
+    "Tech": ["Gaming", "Education", "Finance"],
+    "Fitness": ["Lifestyle", "Food"],
+    "Travel": ["Lifestyle", "Food"],
+    "Lifestyle": ["Beauty", "Fashion", "Travel", "Food", "Parenting"],
+    "Gaming": ["Tech", "Comedy"],
+    "Education": ["Tech", "Finance", "Parenting"],
+    "Comedy": ["Lifestyle", "Gaming"],
+    "Parenting": ["Lifestyle", "Education", "Food"],
+    "Finance": ["Education", "Tech"]
+  },
+  "cities": ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Hyderabad", "Sialkot", "Gujranwala", "Abbottabad"],
+  "provinces": {
+    "Karachi": "Sindh", "Hyderabad": "Sindh",
+    "Lahore": "Punjab", "Rawalpindi": "Punjab", "Faisalabad": "Punjab", "Multan": "Punjab", "Sialkot": "Punjab", "Gujranwala": "Punjab",
+    "Islamabad": "Islamabad Capital Territory",
+    "Peshawar": "Khyber Pakhtunkhwa", "Abbottabad": "Khyber Pakhtunkhwa",
+    "Quetta": "Balochistan"
+  },
+  "industries": ["Beauty & Personal Care", "Fashion & Apparel", "Food & Beverage", "Technology", "Health & Fitness", "Travel & Hospitality", "Education", "Finance", "Retail & E-commerce", "Entertainment", "Other"],
+  "industryNiches": {
+    "Beauty & Personal Care": ["Beauty", "Lifestyle"],
+    "Fashion & Apparel": ["Fashion", "Lifestyle"],
+    "Food & Beverage": ["Food", "Lifestyle"],
+    "Technology": ["Tech", "Gaming"],
+    "Health & Fitness": ["Fitness", "Lifestyle"],
+    "Travel & Hospitality": ["Travel", "Lifestyle"],
+    "Education": ["Education", "Parenting"],
+    "Finance": ["Finance", "Education"],
+    "Retail & E-commerce": ["Lifestyle", "Fashion"],
+    "Entertainment": ["Comedy", "Gaming"],
+    "Other": ["Lifestyle"]
+  },
+  "platforms": ["instagram", "tiktok", "youtube"],
+  "deliverableTypes": {
+    "instagram": ["REEL", "POST", "STORY"],
+    "tiktok": ["SHORT_VIDEO"],
+    "youtube": ["LONG_VIDEO", "SHORT_VIDEO"]
+  },
+  "objectives": ["CONVERSIONS", "AWARENESS", "REACH", "ENGAGEMENT", "TRAFFIC", "APP_INSTALLS"],
+  "optimizationGoals": ["MAX_CONVERSIONS", "MAX_REACH", "MAX_ENGAGEMENT"],
+  "ageBands": ["13-17", "18-24", "25-34", "35-44", "45+"]
+}
