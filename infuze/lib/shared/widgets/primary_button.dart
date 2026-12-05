@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/theme.dart';
 
-enum PrimaryButtonVariant { primary, danger }
+/// primary = navy (main action), accent = royal blue (e.g. Submit Analytics),
+/// danger = white with red text (Log Out).
+enum PrimaryButtonVariant { primary, accent, danger }
 
 /// Pill-shaped main action button (navy fill, white text, soft navy shadow,
 /// shrinks slightly when pressed). The danger variant is the white
@@ -37,9 +39,11 @@ class _PrimaryButtonState extends State<PrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final danger = widget.variant == PrimaryButtonVariant.danger;
-    final background = danger
-        ? AppColors.surfaceContainerLowest
-        : AppColors.primaryContainer;
+    final background = switch (widget.variant) {
+      PrimaryButtonVariant.danger => AppColors.surfaceContainerLowest,
+      PrimaryButtonVariant.accent => AppColors.secondary,
+      PrimaryButtonVariant.primary => AppColors.primaryContainer,
+    };
     final foreground = danger ? AppColors.error : AppColors.onPrimary;
 
     final content = widget.loading

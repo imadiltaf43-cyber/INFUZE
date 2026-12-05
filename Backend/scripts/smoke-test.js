@@ -29,9 +29,51 @@ async function call(method, path, body, expectStatus) {
 
 const step = (msg) => console.log(`✓ ${msg}`);
 
+/** UC-04: a new creator links Instagram, uploads analytics and gets intelligence. */
+async function creatorFlow(email) {
+  const handle = `smoke.creator.${Date.now()}`;
+  const reg = await call('POST', '/auth/register', { email, password: 'smoke-test-password', role: 'creator' });
+  token = reg.token;
+  await call('PUT', '/profile/creator', {
+    displayName: 'Smoke Creator', niche: 'Beauty', location: 'Lahore', pricePerPost: 20000,
+  });
+  step('register creator + profile');
+
+  const bad = await call('POST', '/creator/me/social-profiles',
+    { platform: 'instagram', url: `tiktok.com/@${handle}` }, 400);
+  assert.match(bad.error.message, /TikTok link/);
+  step('validateUrl() rejects a TikTok link for Instagram');
+
+  const linked = await call('POST', '/creator/me/social-profiles',
+    { platform: 'instagram', url: `https://www.instagram.com/${handle}/` }, 201);
+  const profile = linked.profiles[0];
+  assert.equal(profile.handle, handle);
+  assert.equal(profile.latest, null);
+  await call('POST', '/creator/me/social-profiles',
+    { platform: 'instagram', url: `instagram.com/${handle}2` }, 409);
+  step('saveProfile() links Instagram (one per platform)');
+
+  const up = await call('POST', `/creator/me/social-profiles/${profile.id}/analytics`, {
+    followers: 45000, monthlyReach: 180000, engagementRate: 4.8, postsPerMonth: 12,
+  });
+  assert.ok(up.intelligence, `analysis should run: ${up.analysisError}`);
+  assert.equal(up.profiles[0].latest.followers, 45000);
+  step(`upload analytics → intelligence ${up.intelligence.overallScore} (${up.intelligence.segment}, `
+    + `risk ${up.intelligence.riskLevel})`);
+
+  const own = await call('GET', '/creator/me/intelligence');
+  assert.equal(own.profiles[0].dataSource, 'manual');
+  return { creatorId: own.creator.id, profileId: profile.id, creatorToken: token };
+}
+
 async function main() {
   const email = `smoke.${Date.now()}@example.com`;
+  const creatorEmail = `smoke.creator.${Date.now()}@example.com`;
+  let creator = null;
   try {
+    creator = await creatorFlow(creatorEmail);
+    token = null;
+
     const reg = await call('POST', '/auth/register', {
       fullName: 'Smoke Test Brand', email, password: 'smoke-test-password', role: 'business',
     });
@@ -106,9 +148,21 @@ async function main() {
     assert.equal(dash.total, 1);
     step('business dashboard');
 
+    // The creator who uploaded analytics is matchable like any seeded creator.
+    const ranked = again.matches.find((m) => m.creatorId === creator.creatorId);
+    step(ranked
+      ? `new creator appears in recommendations at #${ranked.rank} (${ranked.matchScore})`
+      : 'new creator not in the top matches for this campaign (allowed)');
+
+    token = creator.creatorToken;
+    const removed2 = await call('DELETE', `/creator/me/social-profiles/${creator.profileId}`);
+    assert.equal(removed2.profiles.length, 0);
+    assert.equal(removed2.intelligence, null);
+    step('remove social profile clears intelligence');
+
     console.log('\nAll checks passed.');
   } finally {
-    await pool.query('delete from users where email = $1', [email]);
+    await pool.query('delete from users where email = any($1)', [[email, creatorEmail]]);
     await pool.end();
   }
 }

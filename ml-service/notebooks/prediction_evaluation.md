@@ -1,6 +1,6 @@
 # Performance prediction — evaluation
 
-Generated 2026-12-03T16:58:33+00:00 · model `pred-1.0`.
+Generated 2026-12-05T17:23:18+00:00 · model `pred-1.0`.
 
 XGBoost quantile regression (10th/50th/90th percentile) on log1p(target). 1437 creator results from 500 past campaigns, 33 features.
 Evaluated on a hold-out set of 288 results from campaigns never seen in training (20% of campaigns).

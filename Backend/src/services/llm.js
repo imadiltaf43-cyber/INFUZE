@@ -178,11 +178,11 @@ function templateExplanation(campaign, creator, match, prediction) {
   const reasons = [];
   if (by.niche >= 99) reasons.push(`they create ${creator.niche} content, matching your campaign`);
   else if (by.niche >= 50) reasons.push(`they work in ${creator.niche}, a niche close to yours`);
-  if (by.audience >= 70) {
+  if (by.audience >= 70 && f.audienceAgeShare != null) {
     reasons.push(`${pct(f.audienceAgeShare)} of their audience is aged ${campaign.ageMin}–${campaign.ageMax}`);
   }
   if (f.sameCity) reasons.push(`they are based in ${creator.location}`);
-  else if (by.location >= 70 && campaign.cities.length) {
+  else if (by.location >= 70 && campaign.cities.length && f.audienceGeoShare != null) {
     reasons.push(`${pct(f.audienceGeoShare)} of their audience is in your target cities`);
   }
   if (by.engagement >= 70) reasons.push('their engagement is strong and consistent');

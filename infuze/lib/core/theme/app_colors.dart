@@ -64,4 +64,13 @@ abstract final class AppColors {
 
   /// Google brand blue for the "G" mark on the Google button.
   static const googleBlue = Color(0xFF4285F4);
+
+  // Social platform brand marks (Connect Your Social Profiles).
+  static const instagramGradient = [
+    Color(0xFFF58529),
+    Color(0xFFDD2A7B),
+    Color(0xFF8134AF),
+  ];
+  static const tiktok = Color(0xFF111111);
+  static const youtube = Color(0xFFFF0000);
 }

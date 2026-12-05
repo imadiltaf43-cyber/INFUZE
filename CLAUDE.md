@@ -38,6 +38,11 @@ the ML service, OpenAI and social APIs.
 - Built for the 7th-semester use case: migrations 001–004; profiles (GET/PUT /profile/business|creator);
   role-based homes; generated demo data (db/seed.py); ml-service (analyze-creator, match, predict);
   Creator Intelligence screen; Create Campaign (+ AI auto-fill); AI Recommendations, Match Detail, Shortlist.
+- UC-04 Link Social Profile: creators link Instagram/TikTok/YouTube URLs (validateUrl + saveProfile) and,
+  since platform APIs are not approved, upload their own analytics (followers, monthly reach,
+  engagement %, posts) → a `manual` metrics snapshot → Creator Intelligence re-runs automatically.
+  Under 4 weekly snapshots the ML uses population medians for growth/consistency (`limitedHistory`).
+- `npm run smoke` (Backend) checks the whole flow end to end, including UC-04.
 - OpenAI is optional: without OPENAI_API_KEY, auto-fill uses keyword rules and explanations use templates.
 - Shared value lists (niches, cities, objectives, …) live in `db/catalog.json` (API, seed and ML read it).
 

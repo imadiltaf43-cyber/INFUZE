@@ -49,8 +49,9 @@ def feature_row(campaign: dict, platform: dict, intel: dict, comp_facts: dict) -
         "growth_stability": float(intel.get("growthStability", 50)),
         "risk": RISK_NUM.get(intel.get("riskLevel", "MEDIUM"), 1),
         "niche_fit": comp_facts["nicheFit"],
-        "age_share": comp_facts["audienceAgeShare"],
-        "geo_share": comp_facts["audienceGeoShare"],
+        # Typical values when the creator's audience breakdown is unknown.
+        "age_share": comp_facts["audienceAgeShare"] if comp_facts["audienceAgeShare"] is not None else .45,
+        "geo_share": comp_facts["audienceGeoShare"] if comp_facts["audienceGeoShare"] is not None else .3,
         "all_pakistan": 0 if cities else 1,
         "n_cities": len(cities),
         "log_budget_per_creator": math.log1p(comp_facts["budgetPerCreator"]),

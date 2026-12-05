@@ -16,6 +16,8 @@ class CreatorIntelligence {
     this.historyScore,
     this.pastCampaigns = 0,
     this.confidence,
+    this.limitedHistory = false,
+    this.weeksOfData,
     this.updatedAt,
   });
 
@@ -31,6 +33,10 @@ class CreatorIntelligence {
   final double? historyScore;
   final int pastCampaigns;
   final double? confidence;
+
+  /// Under 4 weekly snapshots: growth and consistency are not measured yet.
+  final bool limitedHistory;
+  final int? weeksOfData;
   final DateTime? updatedAt;
 
   factory CreatorIntelligence.fromJson(Map<String, dynamic> j) =>
@@ -47,6 +53,8 @@ class CreatorIntelligence {
         historyScore: _d(j['historyScore']),
         pastCampaigns: (j['pastCampaigns'] as num?)?.toInt() ?? 0,
         confidence: _d(j['confidence']),
+        limitedHistory: j['limitedHistory'] as bool? ?? false,
+        weeksOfData: (j['weeksOfData'] as num?)?.toInt(),
         updatedAt: j['updatedAt'] == null
             ? null
             : DateTime.parse(j['updatedAt'] as String),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
 import '../intelligence/creator_intelligence_screen.dart';
+import '../social/connect_socials_screen.dart';
 import '../intelligence/intelligence_repository.dart';
 import '../profile/profile_repository.dart';
 import '../profile/profile_screen.dart';
@@ -326,8 +327,7 @@ class _BoostDiscoveryCard extends StatelessWidget {
               width: 180,
               child: PrimaryButton(
                 label: 'Connect Profile',
-                onPressed: () =>
-                    showComingSoon(context, 'Connecting social profiles'),
+                onPressed: () => openConnectSocials(context),
               ),
             ),
           ),

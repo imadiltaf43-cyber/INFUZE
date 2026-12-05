@@ -1,6 +1,6 @@
 # Creator Intelligence — evaluation
 
-Generated 2026-12-03T16:55:44+00:00 · model `intel-1.0` · 320 creators, 16 planted fakes.
+Generated 2026-12-05T17:19:30+00:00 · model `intel-1.0` · 320 creators, 16 planted fakes.
 
 ## Segmentation (K-Means)
 

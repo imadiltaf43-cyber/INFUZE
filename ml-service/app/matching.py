@@ -51,9 +51,11 @@ def niche_fit(campaign_niches: list[str], creator_niche: str | None) -> float:
     return 0.0
 
 
-def age_share(audience: dict, age_min: int, age_max: int) -> float:
-    """Share of the audience inside [age_min, age_max]."""
+def age_share(audience: dict, age_min: int, age_max: int) -> float | None:
+    """Share of the audience inside [age_min, age_max]; None when the age mix is unknown."""
     bands = audience.get("ageBands") or {}
+    if not bands:
+        return None
     share = 0.0
     for band, (lo, hi) in AGE_RANGES.items():
         overlap = max(0, min(hi, age_max) - max(lo, age_min) + 1)
@@ -61,10 +63,15 @@ def age_share(audience: dict, age_min: int, age_max: int) -> float:
     return share
 
 
-def geo_share(audience: dict, cities: list[str]) -> float:
-    """Share of the audience in the target cities (all of Pakistan when no cities given)."""
+def geo_share(audience: dict, cities: list[str]) -> float | None:
+    """
+    Share of the audience in the target cities (all of Pakistan when no cities given);
+    None when the creator's city breakdown is unknown (e.g. manually entered analytics).
+    """
     if not cities:
         return float(audience.get("pakistanShare", .85))
+    if not audience.get("topCities"):
+        return None
     tops = {t["city"]: float(t["share"]) for t in audience.get("topCities", [])}
     return sum(tops.get(c, .02) for c in cities)
 
@@ -84,8 +91,9 @@ def components(campaign: dict, creator: dict, platform: dict, history: dict | No
 
     niche = niche_fit(campaign.get("niches") or [], creator.get("niche"))
 
+    # Unknown audience data (creator-provided analytics) counts as neutral, not as zero.
     a_share = age_share(audience, campaign["ageMin"], campaign["ageMax"])
-    audience_score = min(1.0, a_share / .6)
+    audience_score = .5 if a_share is None else min(1.0, a_share / .6)
 
     g_share = geo_share(audience, cities)
     if not cities:
@@ -94,7 +102,7 @@ def components(campaign: dict, creator: dict, platform: dict, history: dict | No
         loc = creator.get("location")
         same_city = loc in cities
         same_province = any(PROVINCES.get(loc) == PROVINCES.get(c) for c in cities)
-        audience_part = min(1.0, g_share / .5)
+        audience_part = .5 if g_share is None else min(1.0, g_share / .5)
         location = (.6 + .4 * audience_part if same_city
                     else .25 + .55 * audience_part if same_province
                     else .8 * audience_part)
@@ -124,8 +132,8 @@ def components(campaign: dict, creator: dict, platform: dict, history: dict | No
         },
         "facts": {
             "nicheFit": niche,
-            "audienceAgeShare": round(a_share, 3),
-            "audienceGeoShare": round(g_share, 3),
+            "audienceAgeShare": None if a_share is None else round(a_share, 3),
+            "audienceGeoShare": None if g_share is None else round(g_share, 3),
             "sameCity": creator.get("location") in cities if cities else None,
             "estimatedCost": round(cost) if cost else None,
             "budgetPerCreator": round(per_creator_budget),

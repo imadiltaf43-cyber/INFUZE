@@ -47,6 +47,8 @@ const toIntelligence = (r) =>
     historyScore: r.features?.history?.score ?? null,
     pastCampaigns: r.features?.history?.campaigns ?? 0,
     confidence: r.features?.confidence ?? null,
+    limitedHistory: r.features?.limitedHistory ?? false,
+    weeksOfData: r.features?.weeks_of_data ?? null,
     modelVersion: r.model_version,
     updatedAt: r.updated_at,
   };
@@ -73,6 +75,7 @@ async function analyzeCreator(creatorId) {
     history: result.history,
     confidence: result.confidence,
     anomalyPercentile: result.risk.anomalyPercentile,
+    limitedHistory: result.limitedHistory ?? false,
   };
   const { rows } = await pool.query(
     `insert into creator_intelligence

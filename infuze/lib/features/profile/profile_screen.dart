@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
 import '../auth/session_controller.dart';
+import '../social/connect_socials_screen.dart';
 import 'edit_profile_screen.dart';
 import 'profile_models.dart';
 import 'profile_repository.dart';
@@ -90,6 +91,7 @@ class _CreatorProfileView extends ConsumerWidget {
         ],
         incomplete: !p.profileComplete,
         onEdit: () => openEditProfile(context, ref, creator: p),
+        showSocialProfiles: true,
       ),
     );
   }
@@ -124,7 +126,11 @@ class _ProfileLayout extends ConsumerWidget {
     required this.rows,
     required this.incomplete,
     required this.onEdit,
+    this.showSocialProfiles = false,
   });
+
+  /// Creators get a "Social Profiles" row (UC-04).
+  final bool showSocialProfiles;
 
   final String name;
   final String roleLabel;
@@ -232,6 +238,13 @@ class _ProfileLayout extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
+              if (showSocialProfiles)
+                _SettingsRow(
+                  icon: Icons.link,
+                  title: 'Social Profiles',
+                  subtitle: 'Connect Instagram, TikTok or YouTube',
+                  onTap: () => openConnectSocials(context),
+                ),
               _SettingsRow(
                 icon: Icons.lock_outline,
                 title: 'Change Password',

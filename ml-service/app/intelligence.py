@@ -29,6 +29,13 @@ ANOMALY_FEATURES = [
 # Size, momentum and engagement quality: the three things brands segment creators by.
 SEGMENT_FEATURES = ["log_followers", "growth_6m_clipped", "log_engagement_vs_expected"]
 
+# Features that need a time series. With fewer than MIN_HISTORY_WEEKS snapshots (e.g. a
+# creator who just uploaded their analytics once) they are meaningless — one point has
+# "perfect" consistency and zero volatility — so the population median is used instead.
+TIME_SERIES_FEATURES = ["consistency", "reach_consistency", "growth_volatility", "growth_6m",
+                        "max_weekly_growth"]
+MIN_HISTORY_WEEKS = 4
+
 # Rule thresholds for explainable risk signals.
 SPIKE_THRESHOLD = .15       # +15% followers in a single week
 LOW_COMMENTS = .35          # < 35% of the platform's typical comments-per-like
@@ -74,6 +81,7 @@ class IntelligenceModel:
         self.segment_names: dict[int, str] = {}
         self.ref: dict[str, np.ndarray] = {}  # sorted reference samples for percentiles
         self.silhouette_by_k: dict[int, float] = {}
+        self.ts_medians: dict[str, float] = {}  # typical time-series values (see above)
         self.version = MODEL_VERSION
 
     # ---------------------------------------------------------------- training
@@ -83,6 +91,8 @@ class IntelligenceModel:
         y = np.log(np.maximum([r["engagement_norm"] for r in feature_rows], 1e-4))
         b, a = np.polyfit(x, y, 1)
         self.er_coef = (float(a), float(b))
+        self.ts_medians = {k: float(np.median([r[k] for r in feature_rows]))
+                           for k in TIME_SERIES_FEATURES}
         rows = [_derived(r, self.er_coef) for r in feature_rows]
 
         X_if = self.if_scaler.fit_transform([[r[k] for k in ANOMALY_FEATURES] for r in rows])
@@ -172,6 +182,9 @@ class IntelligenceModel:
         return "LOW"
 
     def analyze(self, features: dict) -> dict:
+        limited = features.get("weeks_of_data", 26) < MIN_HISTORY_WEEKS
+        if limited and self.ts_medians:
+            features = features | self.ts_medians
         d = _derived(features, self.er_coef)
         raw, anomaly_pct = self.anomaly(d)
         sig = self.signals(d)
@@ -220,6 +233,8 @@ class IntelligenceModel:
                 "signals": sig,
             },
             "segment": segment,
+            # True when growth/consistency could not be measured yet (under 4 weekly snapshots).
+            "limitedHistory": limited,
             # "Profile engagement beating X% of peers"
             "engagementPercentile": round(_pct(self.ref["engagement_vs_expected"],
                                                d["engagement_vs_expected"]), 0),

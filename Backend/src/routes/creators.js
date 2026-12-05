@@ -2,8 +2,11 @@
 // `:id` is a creator_profiles.id; creators may also use "me".
 const express = require('express');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { fail } = require('../lib/http');
+const { z } = require('zod');
+const { fail, validate } = require('../lib/http');
+const { PLATFORMS } = require('../lib/catalog');
 const intelligence = require('../services/intelligence');
+const social = require('../services/socialProfiles');
 
 const router = express.Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,5 +45,63 @@ router.get('/:id/intelligence', requireAuth, requireRole('creator', 'business'),
   if (!id) return;
   res.json(await intelligence.getIntelligenceProfile(id));
 });
+
+// ---------------------------------------------------------------------------------------
+// UC-04 Link Social Profile — creators manage their own profiles ("me" or their own id).
+// ---------------------------------------------------------------------------------------
+const linkSchema = z.object({
+  platform: z.enum(PLATFORMS, { message: 'Choose Instagram, TikTok or YouTube' }),
+  url: z.string().trim().min(5, 'Paste your profile link').max(300),
+});
+
+const analyticsSchema = z.object({
+  followers: z.number({ message: 'Followers must be a number' }).int()
+    .min(1, 'Followers must be at least 1').max(500_000_000),
+  monthlyReach: z.number({ message: 'Monthly reach must be a number' })
+    .min(0).max(10_000_000_000),
+  engagementRate: z.number({ message: 'Engagement rate must be a number' })
+    .min(0, 'Engagement rate cannot be negative').max(100, 'Engagement rate is a percentage (0-100)'),
+  postsPerMonth: z.number().int().min(1).max(300).optional().nullable(),
+});
+
+const PROFILE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+router.get('/:id/social-profiles', requireAuth, requireRole('creator'), async (req, res) => {
+  const id = await resolveCreator(req, res);
+  if (!id) return;
+  res.json({ profiles: await social.listProfiles(id) });
+});
+
+// POST /api/v1/creator/me/social-profiles — validateUrl() + saveProfile()
+router.post('/:id/social-profiles', requireAuth, requireRole('creator'), async (req, res) => {
+  const id = await resolveCreator(req, res);
+  if (!id) return;
+  const data = validate(linkSchema, req.body, res);
+  if (!data) return;
+  res.status(201).json({ profiles: await social.saveProfile(id, data.platform, data.url) });
+});
+
+// POST /api/v1/creator/me/social-profiles/:profileId/analytics — Upload Creator Analytics
+router.post('/:id/social-profiles/:profileId/analytics', requireAuth, requireRole('creator'),
+  async (req, res) => {
+    const id = await resolveCreator(req, res);
+    if (!id) return;
+    if (!PROFILE_ID.test(req.params.profileId)) {
+      return fail(res, 404, 'NOT_FOUND', 'Social profile not found');
+    }
+    const data = validate(analyticsSchema, req.body, res);
+    if (!data) return;
+    res.json(await social.uploadAnalytics(id, req.params.profileId, data));
+  });
+
+router.delete('/:id/social-profiles/:profileId', requireAuth, requireRole('creator'),
+  async (req, res) => {
+    const id = await resolveCreator(req, res);
+    if (!id) return;
+    if (!PROFILE_ID.test(req.params.profileId)) {
+      return fail(res, 404, 'NOT_FOUND', 'Social profile not found');
+    }
+    res.json(await social.removeProfile(id, req.params.profileId));
+  });
 
 module.exports = router;

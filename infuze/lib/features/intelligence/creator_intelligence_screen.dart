@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
+import '../social/connect_socials_screen.dart';
 import 'intelligence_models.dart';
 import 'intelligence_repository.dart';
 
@@ -192,13 +193,32 @@ class _Body extends StatelessWidget {
         if (intel == null)
           _NotAnalysed(
             canAnalyze: isOwnProfile && p.profiles.isNotEmpty,
+            onConnect: isOwnProfile ? () => openConnectSocials(context) : null,
             analyzing: analyzing,
             onAnalyze: onAnalyze,
           )
         else ...[
           _PerformanceMatrix(intel: intel),
+          if (intel.limitedHistory) ...[
+            const SizedBox(height: AppSpacing.sm),
+            InfoNote(
+              icon: Icons.history_toggle_off,
+              text:
+                  'Based on ${intel.weeksOfData ?? 1} week(s) of data. Growth and '
+                  'consistency are estimated until about a month of analytics is '
+                  'available — update your analytics weekly for a more reliable score.',
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           _RiskCheck(intel: intel),
+        ],
+        if (isOwnProfile && p.profiles.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          SecondaryButton(
+            label: 'Manage Social Profiles',
+            icon: Icons.link,
+            onPressed: () => openConnectSocials(context),
+          ),
         ],
         if (p.followerHistory.length > 1) ...[
           const SizedBox(height: AppSpacing.md),
@@ -424,11 +444,15 @@ class _NotAnalysed extends StatelessWidget {
     required this.canAnalyze,
     required this.analyzing,
     required this.onAnalyze,
+    this.onConnect,
   });
 
   final bool canAnalyze;
   final bool analyzing;
   final VoidCallback onAnalyze;
+
+  /// Own profile: open Connect Your Social Profiles.
+  final VoidCallback? onConnect;
 
   @override
   Widget build(BuildContext context) {
@@ -453,13 +477,20 @@ class _NotAnalysed extends StatelessWidget {
               color: AppColors.onSurfaceVariant,
             ),
           ),
-          if (canAnalyze) ...[
+          if (onConnect != null) ...[
             const SizedBox(height: AppSpacing.md),
             PrimaryButton(
-              label: 'Run Analysis',
-              leadingIcon: Icons.auto_awesome,
-              loading: analyzing,
-              onPressed: onAnalyze,
+              label: 'Connect Social Profiles',
+              leadingIcon: Icons.link,
+              onPressed: onConnect,
+            ),
+          ],
+          if (canAnalyze) ...[
+            const SizedBox(height: AppSpacing.sm),
+            SecondaryButton(
+              label: analyzing ? 'Analysing…' : 'Run Analysis',
+              icon: Icons.auto_awesome,
+              onPressed: analyzing ? null : onAnalyze,
             ),
           ],
         ],
