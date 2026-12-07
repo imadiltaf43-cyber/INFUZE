@@ -109,23 +109,11 @@ class _Body extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'CAMPAIGN ACTIONS',
-                      style: AppTextStyles.labelCaps.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    'Real-time status updates',
-                    style: AppTextStyles.labelSm.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+              Text(
+                'CAMPAIGN ACTIONS',
+                style: AppTextStyles.labelCaps.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               _ActionTile(
@@ -304,7 +292,7 @@ class _StatusBanner extends StatelessWidget {
         'READY',
       ),
       _ => (
-        'AI Match Engine Active',
+        'Ready for AI Matching',
         'Ready to evaluate ${niche}creators on ${Labels.platform(c.platform)}',
         'READY',
       ),
@@ -367,24 +355,11 @@ class _Milestones extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'MILESTONE PROGRESS',
-                style: AppTextStyles.labelCaps.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-            ),
-            Text(
-              'Step ${current + 1} of ${_steps.length}',
-              style: AppTextStyles.labelSm.copyWith(
-                color: AppColors.secondary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+        Text(
+          'MILESTONE PROGRESS',
+          style: AppTextStyles.labelCaps.copyWith(
+            color: AppColors.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         Container(

@@ -245,17 +245,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             icon: const Icon(Icons.arrow_back),
           ),
           const InfuzeWordmark(),
-          const Spacer(),
-          const Flexible(
-            flex: 3,
-            child: StatusPill(
-              label: 'Step 0 • Access & Role',
-              icon: Icons.hub,
-              foreground: AppColors.onSurface,
-              iconColor: AppColors.secondary,
-              borderColor: AppColors.surfaceContainer,
-            ),
-          ),
         ],
       ),
     );
@@ -353,19 +342,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ),
             ),
           ),
-          const Icon(
-            Icons.psychology_outlined,
-            size: 14,
-            color: AppColors.secondary,
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            'Adaptive UX Enabled',
-            style: AppTextStyles.labelSm.copyWith(
-              color: AppColors.secondary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
         ],
       ),
       const SizedBox(height: AppSpacing.sm),
@@ -377,7 +353,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         description:
             'Set campaign goals, discover perfectly matched creators, manage '
             'collaborations, and track proven results.',
-        footer: 'Navigates to: Campaign Creation & Optimizer',
         onTap: () => setState(() => _role = _Role.business),
       ),
       const SizedBox(height: AppSpacing.sm),
@@ -389,7 +364,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         description:
             'Connect your Instagram, TikTok, or YouTube accounts to showcase '
             'your verified audience insights and earn brand sponsorships.',
-        footer: 'Navigates to: Creator Intelligence & Profile',
         onTap: () => setState(() => _role = _Role.creator),
       ),
     ];

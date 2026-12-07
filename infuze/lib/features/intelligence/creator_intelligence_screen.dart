@@ -81,7 +81,7 @@ class _CreatorIntelligenceScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'MODULE 02',
+              'CREATOR PROFILE',
               style: AppTextStyles.labelCaps.copyWith(
                 color: AppColors.secondary,
               ),
@@ -249,7 +249,7 @@ class _Header extends StatelessWidget {
         : switch (p.profiles.first.dataSource) {
             'api' => 'Platform API',
             'manual' => 'Manual analytics upload',
-            _ => 'Demo dataset (seeded)',
+            _ => 'Imported analytics',
           };
     return AppCard(
       child: Column(
@@ -745,7 +745,7 @@ class _RiskCheck extends StatelessWidget {
                 ),
               ),
               Text(
-                'ISOLATION FOREST',
+                'AUTHENTICITY CHECK',
                 style: AppTextStyles.labelCaps.copyWith(color: fg),
               ),
             ],

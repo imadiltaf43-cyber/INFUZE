@@ -1,0 +1,4 @@
+# Extra packages for running the model notebooks (not needed by the API).
+jupyter>=1.1
+ipykernel>=6.29
+matplotlib>=3.9

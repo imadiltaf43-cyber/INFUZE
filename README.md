@@ -86,6 +86,10 @@ later. In the app their buttons show "coming soon".
 - `cd Backend && npm run test:platform` checks YouTube/Instagram parsing and niche detection
   offline.
 - `cd infuze && flutter analyze && flutter test` checks and tests the app.
+- `ml-service/notebooks/ml_models_walkthrough.ipynb` runs each ML model on its own (Isolation
+  Forest, K-Means, scores, XGBoost, matching, rating), with charts. Install the notebook
+  packages once with `.venv\Scripts\python -m pip install -r requirements-notebook.txt`, then
+  open it in VS Code or run `.venv\Scripts\python -m jupyter notebook` from `ml-service/`.
 
 ## Demo logins
 

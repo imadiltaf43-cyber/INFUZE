@@ -82,7 +82,7 @@ void main() {
     expect(find.text('DRAFT'), findsOneWidget);
     expect(find.text('Requirement Profile'), findsOneWidget);
     expect(find.text('Rs. 450,000'), findsOneWidget);
-    expect(find.text('Step 2 of 7'), findsOneWidget);
+    expect(find.text('Ready for AI Matching'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Match Now'), 200, scrollable: mainList);
     expect(find.text('Ready to match?'), findsOneWidget);
     expect(find.text('Available once live'), findsOneWidget);
@@ -97,7 +97,7 @@ void main() {
     ]);
     expect(find.text('MATCHING'), findsOneWidget);
     expect(find.text('Recommendations Ready'), findsOneWidget);
-    expect(find.text('Step 3 of 7'), findsOneWidget);
+    expect(find.text('Step 3 of 7'), findsNothing);
     await tester.scrollUntilVisible(find.text('2 Shortlisted Matches'), 200, scrollable: mainList);
     expect(find.text('Predicted Reach: 39.8K - 40.2K'), findsOneWidget);
     await tester.scrollUntilVisible(

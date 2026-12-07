@@ -90,7 +90,7 @@ class RecommendationsScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'AI PREDICTION ENGINE',
+              'BEST-FIT CREATORS',
               style: AppTextStyles.labelCaps.copyWith(
                 color: AppColors.secondary,
               ),
@@ -249,7 +249,7 @@ class _Matching extends StatelessWidget {
   Widget build(BuildContext context) {
     const steps = [
       'Building requirement profile',
-      'Scoring creators on 8 factors',
+      'Finding the best creators for your campaign',
       'Predicting reach, engagement and conversions',
       'Writing explanations',
     ];

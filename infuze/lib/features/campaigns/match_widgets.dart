@@ -212,7 +212,7 @@ class MatchDetailCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   m.creator.riskLevel == 'LOW'
-                      ? 'ISOLATION FOREST VERIFIED'
+                      ? 'LOW RISK'
                       : 'RISK: ${m.creator.riskLevel ?? '—'}',
                   style: AppTextStyles.labelCaps.copyWith(
                     color: m.creator.riskLevel == 'LOW'
@@ -265,7 +265,7 @@ class MatchDetailCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'PERFORMANCE FORECAST MODEL',
+                    'PREDICTED PERFORMANCE',
                     style: AppTextStyles.labelCaps.copyWith(
                       color: AppColors.onSurfaceVariant,
                     ),

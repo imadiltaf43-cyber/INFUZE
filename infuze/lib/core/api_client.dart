@@ -36,8 +36,7 @@ ApiException _toApiException(DioException e) {
     return ApiException('The server took too long to answer. Try again.');
   }
   return ApiException(
-    'Cannot reach the server at $kBaseUrl. Check that the backend is running '
-    'and that this phone is on the same Wi-Fi as the PC.',
+    "Can't connect right now. Check your internet connection and try again.",
   );
 }
 
