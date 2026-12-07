@@ -18,6 +18,11 @@ class PerformanceRepository {
   Future<CampaignReport> report(String campaignId) async =>
       CampaignReport.fromJson(await _api.get('/campaigns/$campaignId/evaluation'));
 
+  /// The same report as seen by a creator who took part (only their own rating).
+  Future<CampaignReport> creatorReport(String campaignId) async => CampaignReport.fromJson(
+    await _api.get('/creator/me/campaigns/$campaignId/report'),
+  );
+
   /// Final results → ratings vs prediction, campaign COMPLETED, creator history updated.
   Future<CampaignReport> submitResults(
     String campaignId,
@@ -37,6 +42,12 @@ final performanceHistoryProvider = FutureProvider.autoDispose
     .family<PerformanceHistory, String>(
       (ref, creatorId) =>
           ref.read(performanceRepositoryProvider).history(creatorId),
+    );
+
+final creatorCampaignReportProvider = FutureProvider.autoDispose
+    .family<CampaignReport, String>(
+      (ref, campaignId) =>
+          ref.read(performanceRepositoryProvider).creatorReport(campaignId),
     );
 
 final campaignReportProvider = FutureProvider.autoDispose

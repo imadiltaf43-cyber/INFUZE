@@ -141,7 +141,10 @@ class RecommendationsScreen extends ConsumerWidget {
   }
 }
 
-class _List extends StatelessWidget {
+/// UC-07 step 5: the top 3–5 creators (the campaign's creator count, kept within 3–5) are
+/// shown as the recommendations; the other suitable creators stay available below
+/// (collapsed) so the business can still shortlist them.
+class _List extends StatefulWidget {
   const _List({
     required this.data,
     required this.onShortlist,
@@ -155,8 +158,18 @@ class _List extends StatelessWidget {
   final void Function(CreatorMatch) onProfile;
 
   @override
+  State<_List> createState() => _ListState();
+}
+
+class _ListState extends State<_List> {
+  bool _showOthers = false;
+
+  @override
   Widget build(BuildContext context) {
-    final matches = data.matches;
+    final matches = widget.data.matches;
+    final topCount = widget.data.campaign.creatorCount.clamp(3, 5).clamp(0, matches.length);
+    final top = matches.take(topCount).toList();
+    final others = matches.skip(topCount).toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.marginMobile,
@@ -166,42 +179,60 @@ class _List extends StatelessWidget {
       ),
       children: [
         CampaignParamsCard(
-          campaign: data.campaign,
-          trailing: StatusPill.info(label: '${matches.length} matches'),
+          campaign: widget.data.campaign,
+          trailing: StatusPill.info(label: 'Top ${top.length}'),
         ),
         const SizedBox(height: AppSpacing.md),
         if (matches.isEmpty)
-          const AppCard(child: Text('No creators matched this campaign yet.'))
+          const AppCard(
+            child: Text(
+              'No suitable creators were found. Try a larger budget, another '
+              'niche or more cities.',
+            ),
+          )
         else ...[
+          SectionHeader(title: 'Top Recommendations', count: '${top.length}'),
+          const SizedBox(height: AppSpacing.sm),
           MatchDetailCard(
-            match: matches.first,
+            match: top.first,
             highlight: true,
-            onShortlist: () => onShortlist(matches.first),
-            onViewProfile: () => onProfile(matches.first),
+            onShortlist: () => widget.onShortlist(top.first),
+            onViewProfile: () => widget.onProfile(top.first),
           ),
-          if (matches.length > 1) ...[
+          for (final m in top.skip(1)) ...[
+            const SizedBox(height: AppSpacing.sm),
+            MatchRow(
+              match: m,
+              onTap: () => widget.onOpen(m),
+              onShortlist: () => widget.onShortlist(m),
+            ),
+          ],
+          if (others.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.lg),
             SectionHeader(
-              title: 'More matches',
-              count: '${matches.length - 1}',
+              title: 'Other Suitable Creators',
+              count: '${others.length}',
+              actionLabel: _showOthers ? 'Hide' : 'Show',
+              onAction: () => setState(() => _showOthers = !_showOthers),
             ),
-            for (final m in matches.skip(1)) ...[
-              MatchRow(
-                match: m,
-                onTap: () => onOpen(m),
-                onShortlist: () => onShortlist(m),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
+            if (_showOthers)
+              for (final m in others) ...[
+                const SizedBox(height: AppSpacing.sm),
+                MatchRow(
+                  match: m,
+                  onTap: () => widget.onOpen(m),
+                  onShortlist: () => widget.onShortlist(m),
+                ),
+              ],
           ],
-          if ((data.excludedHighRisk ?? 0) > 0)
+          if ((widget.data.excludedHighRisk ?? 0) > 0)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              padding: const EdgeInsets.only(top: AppSpacing.md),
               child: InfoNote(
                 icon: Icons.gpp_maybe_outlined,
                 text:
-                    '${data.excludedHighRisk} high-risk creators (possible fake '
-                    'followers or bought engagement) were left out.',
+                    '${widget.data.excludedHighRisk} creators with unusual growth or '
+                    'engagement patterns (high risk) were left out.',
               ),
             ),
         ],
@@ -218,7 +249,7 @@ class _Matching extends StatelessWidget {
   Widget build(BuildContext context) {
     const steps = [
       'Building requirement profile',
-      'Scoring creators on 7 factors',
+      'Scoring creators on 8 factors',
       'Predicting reach, engagement and conversions',
       'Writing explanations',
     ];

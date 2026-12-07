@@ -79,7 +79,7 @@ router.post('/autofill', async (req, res) => {
 
 // GET /api/v1/campaigns/:id
 router.get('/:id', async (req, res) => {
-  res.json({ campaign: await campaigns.getCampaign(await bizId(req), req.params.id) });
+  res.json({ campaign: await campaigns.getDetails(await bizId(req), req.params.id) });
 });
 
 // POST /api/v1/campaigns/:id/requirement-profile — generateRequirementProfile()
@@ -100,26 +100,26 @@ router.get('/:id/recommendations', async (req, res) => {
 // GET /api/v1/campaigns/:id/matches/:matchId — Match Detail
 router.get('/:id/matches/:matchId', async (req, res) => {
   if (!UUID.test(req.params.matchId)) return fail(res, 404, 'NOT_FOUND', 'Match not found');
-  res.json({ match: await campaigns.getMatch(await bizId(req), req.params.id, req.params.matchId) });
+  res.json({ match: await campaigns.getBreakdown(await bizId(req), req.params.id, req.params.matchId) });
 });
 
 // Shortlist
 router.get('/:id/shortlist', async (req, res) => {
-  res.json({ shortlist: await campaigns.getShortlist(await bizId(req), req.params.id) });
+  res.json({ shortlist: await campaigns.getCreators(await bizId(req), req.params.id) });
 });
 
 router.post('/:id/shortlist', async (req, res) => {
   const data = validate(z.object({ creatorId: z.string().regex(UUID, 'Invalid creator') }), req.body, res);
   if (!data) return;
   res.status(201).json({
-    shortlist: await campaigns.addToShortlist(await bizId(req), req.params.id, data.creatorId),
+    shortlist: await campaigns.addCreator(await bizId(req), req.params.id, data.creatorId),
   });
 });
 
 router.delete('/:id/shortlist/:creatorId', async (req, res) => {
   if (!UUID.test(req.params.creatorId)) return fail(res, 404, 'NOT_FOUND', 'Creator not found');
   res.json({
-    shortlist: await campaigns.removeFromShortlist(await bizId(req), req.params.id, req.params.creatorId),
+    shortlist: await campaigns.removeCreator(await bizId(req), req.params.id, req.params.creatorId),
   });
 });
 

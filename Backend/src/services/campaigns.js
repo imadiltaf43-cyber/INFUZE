@@ -45,8 +45,13 @@ async function businessIdForUser(userId) {
 }
 
 // ------------------------------------------------------------------------- campaigns
-/** createCampaign(): stores a validated campaign as DRAFT. */
+/** createCampaign(): the route has already validated the details (validate()); saveDraft(). */
 async function createCampaign(businessId, d) {
+  return saveDraft(businessId, d);
+}
+
+/** saveDraft(): stores the campaign with DRAFT status. */
+async function saveDraft(businessId, d) {
   const { rows } = await pool.query(
     `insert into campaigns (business_id, name, product, description, objective, budget,
         start_date, end_date, target_audience, target_cities, niche, niches, platform,
@@ -73,7 +78,7 @@ async function listCampaigns(businessId) {
   return rows.map(toCampaign);
 }
 
-async function getCampaign(businessId, campaignId) {
+async function getDetails(businessId, campaignId) {
   const { rows } = await pool.query(
     `select c.*,
             (select count(*) from creator_matches m where m.campaign_id = c.id) as match_count,
@@ -92,7 +97,7 @@ async function getCampaign(businessId, campaignId) {
  * per post, deliverable load) and stores it on the campaign.
  */
 async function generateRequirementProfile(businessId, campaignId) {
-  const c = await getCampaign(businessId, campaignId);
+  const c = await getDetails(businessId, campaignId);
   const budgetPerCreator = c.budget / c.creatorCount;
   const eff = effectivePosts(c.deliverables);
   const related = [...new Set(c.niches.flatMap((n) => catalog.relatedNiches[n] || []))]
@@ -201,83 +206,108 @@ async function mapLimit(items, limit, fn) {
   return out;
 }
 
+/** saveMatches(): replaces the campaign's ranked matches; returns creatorId → match id. */
+async function saveMatches(client, campaignId, matches, explained) {
+  await client.query('delete from creator_matches where campaign_id = $1', [campaignId]);
+  // One statement per table (the database is remote, so round trips are expensive).
+  const matchRows = matches.map((m, k) => ({
+    creator_id: m.creatorId,
+    match_score: m.matchScore,
+    rank: m.rank,
+    score_breakdown: { components: m.breakdown, facts: m.facts, strengths: m.strengths, concerns: m.concerns },
+    explanation: explained[k].text,
+    explanation_source: explained[k].source,
+  }));
+  const inserted = await client.query(
+    `insert into creator_matches (campaign_id, creator_id, match_score, rank, score_breakdown,
+        explanation, explanation_source)
+     select $1, x.creator_id, x.match_score, x.rank, x.score_breakdown, x.explanation,
+            x.explanation_source
+       from jsonb_to_recordset($2::jsonb) as x(creator_id uuid, match_score numeric, rank int,
+            score_breakdown jsonb, explanation text, explanation_source text)
+     returning id, creator_id`,
+    [campaignId, JSON.stringify(matchRows)]
+  );
+  return Object.fromEntries(inserted.rows.map((r) => [r.creator_id, r.id]));
+}
+
+/** savePrediction(): stores each matched creator's predicted ranges. */
+async function savePrediction(client, predicted, matchIdByCreator) {
+  const predRows = predicted.predictions
+    .filter((p) => matchIdByCreator[p.creatorId])
+    .map((p) => ({
+      match_id: matchIdByCreator[p.creatorId],
+      expected_reach: p.reach.expected,
+      expected_engagement: p.engagement.expected,
+      expected_clicks: p.clicks.expected,
+      expected_conversions: p.conversions.expected,
+      ranges: { reach: p.reach, engagement: p.engagement, clicks: p.clicks,
+        conversions: p.conversions, engagementRate: p.engagementRate },
+      confidence: p.confidence,
+    }));
+  if (!predRows.length) return;
+  await client.query(
+    `insert into performance_predictions (match_id, expected_reach, expected_engagement,
+        expected_clicks, expected_conversions, ranges, confidence, model_version)
+     select x.match_id, x.expected_reach, x.expected_engagement, x.expected_clicks,
+            x.expected_conversions, x.ranges, x.confidence, $2
+       from jsonb_to_recordset($1::jsonb) as x(match_id uuid, expected_reach int,
+            expected_engagement int, expected_clicks int, expected_conversions int,
+            ranges jsonb, confidence numeric)`,
+    [JSON.stringify(predRows), predicted.modelVersion]
+  );
+}
+
+/**
+ * updateStatus(): moves the campaign forward along DRAFT → MATCHING → ACTIVE → LIVE →
+ * COMPLETED. Never moves it backwards (e.g. re-running recommendations on a live campaign).
+ */
+const STATUS_ORDER = ['DRAFT', 'MATCHING', 'ACTIVE', 'LIVE', 'COMPLETED'];
+async function updateStatus(db, campaignId, status) {
+  const earlier = STATUS_ORDER.slice(0, STATUS_ORDER.indexOf(status));
+  await db.query(
+    `update campaigns set status = $2, updated_at = now() where id = $1 and status = any($3)`,
+    [campaignId, status, earlier]
+  );
+}
+
 /**
  * requestRecommendations(): matchCreators() + predictPerformance() + explanations, saved as
  * creator_matches / performance_predictions (replacing any earlier run for the campaign).
  */
 async function requestRecommendations(businessId, campaignId) {
-  let campaign = await getCampaign(businessId, campaignId);
+  let campaign = await getDetails(businessId, campaignId);
   if (!campaign.requirementProfile) {
     campaign = await generateRequirementProfile(businessId, campaignId);
   }
   const candidates = await loadCandidates(campaign.platform);
   if (!candidates.length) {
     throw new ApiError(422, 'NO_CREATORS',
-      `No analysed creators are on ${campaign.platform} yet`);
+      `No analysed creators are on ${campaign.platform} yet. Try another platform.`);
   }
   const limit = Math.min(25, Math.max(10, campaign.creatorCount * 4));
   const camp = mlCampaign(campaign);
-  const matched = await ml.match({ campaign: camp, creators: candidates, limit });
+  const matched = await ml.matchCreators({ campaign: camp, creators: candidates, limit });
   if (!matched.matches.length) {
-    throw new ApiError(422, 'NO_MATCHES', 'No suitable creators were found for this campaign');
+    // UC-07 exception: suggest adjusting the requirements.
+    throw new ApiError(422, 'NO_MATCHES',
+      'No suitable creators were found. Try a larger budget, another niche or more cities.');
   }
 
   const byId = Object.fromEntries(candidates.map((c) => [c.creatorId, c]));
   const chosen = matched.matches.map((m) => byId[m.creatorId]);
-  const predicted = await ml.predict({ campaign: camp, creators: chosen });
+  const predicted = await ml.predictPerformance({ campaign: camp, creators: chosen });
   const predById = Object.fromEntries(predicted.predictions.map((p) => [p.creatorId, p]));
 
   const explained = await mapLimit(matched.matches, 5, (m) =>
-    llm.explainMatch(campaign, byId[m.creatorId], m, predById[m.creatorId]));
+    llm.explainRecommendation(campaign, byId[m.creatorId], m, predById[m.creatorId]));
 
   const client = await pool.connect();
   try {
     await client.query('begin');
-    await client.query('delete from creator_matches where campaign_id = $1', [campaignId]);
-    // One statement per table (the database is remote, so round trips are expensive).
-    const matchRows = matched.matches.map((m, k) => ({
-      creator_id: m.creatorId,
-      match_score: m.matchScore,
-      rank: m.rank,
-      score_breakdown: { components: m.breakdown, facts: m.facts, strengths: m.strengths, concerns: m.concerns },
-      explanation: explained[k].text,
-      explanation_source: explained[k].source,
-    }));
-    const inserted = await client.query(
-      `insert into creator_matches (campaign_id, creator_id, match_score, rank, score_breakdown,
-          explanation, explanation_source)
-       select $1, x.creator_id, x.match_score, x.rank, x.score_breakdown, x.explanation,
-              x.explanation_source
-         from jsonb_to_recordset($2::jsonb) as x(creator_id uuid, match_score numeric, rank int,
-              score_breakdown jsonb, explanation text, explanation_source text)
-       returning id, creator_id`,
-      [campaignId, JSON.stringify(matchRows)]
-    );
-    const matchIdByCreator = Object.fromEntries(inserted.rows.map((r) => [r.creator_id, r.id]));
-    const predRows = predicted.predictions
-      .filter((p) => matchIdByCreator[p.creatorId])
-      .map((p) => ({
-        match_id: matchIdByCreator[p.creatorId],
-        expected_reach: p.reach.expected,
-        expected_engagement: p.engagement.expected,
-        expected_clicks: p.clicks.expected,
-        expected_conversions: p.conversions.expected,
-        ranges: { reach: p.reach, engagement: p.engagement, clicks: p.clicks,
-          conversions: p.conversions, engagementRate: p.engagementRate },
-        confidence: p.confidence,
-      }));
-    if (predRows.length) {
-      await client.query(
-        `insert into performance_predictions (match_id, expected_reach, expected_engagement,
-            expected_clicks, expected_conversions, ranges, confidence, model_version)
-         select x.match_id, x.expected_reach, x.expected_engagement, x.expected_clicks,
-                x.expected_conversions, x.ranges, x.confidence, $2
-           from jsonb_to_recordset($1::jsonb) as x(match_id uuid, expected_reach int,
-                expected_engagement int, expected_clicks int, expected_conversions int,
-                ranges jsonb, confidence numeric)`,
-        [JSON.stringify(predRows), predicted.modelVersion]
-      );
-    }
+    const matchIdByCreator = await saveMatches(client, campaignId, matched.matches, explained);
+    await savePrediction(client, predicted, matchIdByCreator);
+    await updateStatus(client, campaignId, 'MATCHING'); // recommendations ready (UC-07 step 4)
     // Keep shortlisted creators linked to their new match rows.
     await client.query(
       `update shortlist_creators sc set match_id = m.id
@@ -368,7 +398,7 @@ const toMatch = (r, detail = false) => ({
 });
 
 async function getRecommendations(businessId, campaignId) {
-  const campaign = await getCampaign(businessId, campaignId);
+  const campaign = await getDetails(businessId, campaignId);
   const { rows } = await pool.query(`${MATCH_SELECT} where m.campaign_id = $1 order by m.rank`,
     [campaignId]);
   return {
@@ -378,8 +408,8 @@ async function getRecommendations(businessId, campaignId) {
   };
 }
 
-async function getMatch(businessId, campaignId, matchId) {
-  await getCampaign(businessId, campaignId);
+async function getBreakdown(businessId, campaignId, matchId) {
+  await getDetails(businessId, campaignId);
   const { rows } = await pool.query(`${MATCH_SELECT} where m.campaign_id = $1 and m.id = $2`,
     [campaignId, matchId]);
   if (!rows[0]) throw new ApiError(404, 'NOT_FOUND', 'Match not found');
@@ -387,8 +417,8 @@ async function getMatch(businessId, campaignId, matchId) {
 }
 
 // --------------------------------------------------------------------------- shortlist
-async function getShortlist(businessId, campaignId) {
-  await getCampaign(businessId, campaignId);
+async function getCreators(businessId, campaignId) {
+  await getDetails(businessId, campaignId);
   const { rows } = await pool.query(
     `select sc.creator_id, sc.added_at, c.display_name, c.niche, c.location, c.price_per_post,
             m.id as match_id, m.match_score, m.rank, p.ranges, p.confidence,
@@ -419,8 +449,8 @@ async function getShortlist(businessId, campaignId) {
   }));
 }
 
-async function addToShortlist(businessId, campaignId, creatorId) {
-  await getCampaign(businessId, campaignId);
+async function addCreator(businessId, campaignId, creatorId) {
+  await getDetails(businessId, campaignId);
   const match = (await pool.query(
     'select id from creator_matches where campaign_id = $1 and creator_id = $2',
     [campaignId, creatorId]
@@ -437,26 +467,26 @@ async function addToShortlist(businessId, campaignId, creatorId) {
      on conflict (shortlist_id, creator_id) do nothing`,
     [rows[0].id, creatorId, match?.id ?? null]
   );
-  return getShortlist(businessId, campaignId);
+  return getCreators(businessId, campaignId);
 }
 
-async function removeFromShortlist(businessId, campaignId, creatorId) {
-  await getCampaign(businessId, campaignId);
+async function removeCreator(businessId, campaignId, creatorId) {
+  await getDetails(businessId, campaignId);
   await pool.query(
     `delete from shortlist_creators sc using shortlists s
       where sc.shortlist_id = s.id and s.campaign_id = $1 and sc.creator_id = $2`,
     [campaignId, creatorId]
   );
-  return getShortlist(businessId, campaignId);
+  return getCreators(businessId, campaignId);
 }
 
 // --------------------------------------------------------------------------- dashboard
-async function dashboard(businessId) {
+async function viewDashboard(businessId) {
   const counts = (await pool.query(
     `select count(*) filter (where status = 'ACTIVE') as active,
             count(*) filter (where status = 'LIVE') as live,
             count(*) as total,
-            coalesce(sum(budget) filter (where status <> 'DRAFT'
+            coalesce(sum(budget) filter (where status in ('ACTIVE', 'LIVE', 'COMPLETED')
               and start_date >= date_trunc('quarter', now())), 0) as spend
        from campaigns where business_id = $1`,
     [businessId]
@@ -476,13 +506,17 @@ module.exports = {
   businessIdForUser,
   createCampaign,
   listCampaigns,
-  getCampaign,
+  getDetails,
   generateRequirementProfile,
   requestRecommendations,
   getRecommendations,
-  getMatch,
-  getShortlist,
-  addToShortlist,
-  removeFromShortlist,
-  dashboard,
+  getBreakdown,
+  getCreators,
+  addCreator,
+  removeCreator,
+  viewDashboard,
+  saveDraft,
+  saveMatches,
+  savePrediction,
+  updateStatus,
 };

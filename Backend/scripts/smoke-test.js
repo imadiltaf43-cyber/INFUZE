@@ -130,11 +130,15 @@ async function main() {
     assert.ok(rec.matches.length >= 5, 'expected at least 5 matches');
     const top = rec.matches[0];
     assert.ok(top.matchScore > 0 && top.matchScore <= 100);
-    assert.equal(top.breakdown.length, 7);
+    assert.equal(top.breakdown.length, 8);
+    assert.ok(top.breakdown.some((b) => b.key === 'performance'), 'XGBoost predicted-performance factor');
     assert.ok(top.prediction.reach.low <= top.prediction.reach.expected);
     assert.ok(top.prediction.reach.expected <= top.prediction.reach.high);
     assert.ok(top.explanation.length > 20);
     assert.ok(rec.matches.every((m) => m.creator.riskLevel !== 'HIGH'), 'HIGH risk creators must be excluded');
+    assert.equal(rec.campaign.status, 'MATCHING', 'UC-07 step 4: status → Matching');
+    const elapsed = Date.now() - t0;
+    assert.ok(elapsed < 10_000, `recommendations took ${elapsed} ms (SRDS 4.1.2: within 10 s)`);
     step(`requestRecommendations(): ${rec.matches.length} matches in ${Date.now() - t0} ms, `
       + `top = ${top.creator.displayName} (${top.matchScore}), excluded high-risk = ${rec.stats.excludedHighRisk}`);
     console.log(`    "${top.explanation}"`);
@@ -179,6 +183,28 @@ async function main() {
     console.log(`    "${ra.verdict}"`);
     await call('POST', `/campaigns/${campaign.id}/results`, { results: [] }, 400);
 
+    // PerformanceSnapshot: the results are stored as one 'final' snapshot per creator.
+    const snaps = (await pool.query(
+      `select creator_id, kind, reach from performance_snapshots where campaign_id = $1`,
+      [campaign.id])).rows;
+    assert.equal(snaps.length, 2);
+    assert.ok(snaps.every((r) => r.kind === 'final'));
+    assert.equal(snaps.find((r) => r.creator_id === a.creatorId).reach, Math.round(a.prediction.reach.high * 1.2));
+    step('saveSnapshot() stores final snapshots; evaluateCampaign() reads getLatest()');
+
+    // The rated creator sees the campaign report with only their own rating.
+    const businessToken = token;
+    const { email: aEmail } = (await pool.query(
+      `select u.email from users u join creator_profiles c on c.user_id = u.id where c.id = $1`,
+      [a.creatorId])).rows[0];
+    token = aEmail === creatorEmail ? creator.creatorToken
+      : (await call('POST', '/auth/login', { email: aEmail, password: 'InfuzeDemo#2026' })).token;
+    const own = await call('GET', `/creator/me/campaigns/${campaign.id}/report`);
+    assert.equal(own.ratings.length, 1);
+    assert.equal(own.ratings[0].creatorId, a.creatorId);
+    token = businessToken;
+    step('creator campaign report shows only their own rating');
+
     const after = await call('GET', `/creator/${a.creatorId}/performance-history`);
     assert.equal(after.stats.completedCampaigns, before.stats.completedCampaigns + 1);
     assert.equal(after.longTerm.campaigns, before.stats.completedCampaigns + 1);
@@ -188,6 +214,7 @@ async function main() {
 
     const intel = await call('GET', `/creator/${top.creatorId}/intelligence`);
     assert.ok(intel.intelligence.overallScore >= 0);
+    assert.equal(intel.intelligence.anomalyScore, null, 'businesses see only the summarised risk level');
     step(`creator intelligence profile (${intel.intelligence.segment}, risk ${intel.intelligence.riskLevel})`);
 
     const dash = await call('GET', '/business/dashboard');
@@ -200,6 +227,15 @@ async function main() {
     step(ranked
       ? `new creator appears in recommendations at #${ranked.rank} (${ranked.matchScore})`
       : 'new creator not in the top matches for this campaign (allowed)');
+
+    // SRDS 4.3.1.6: repeated failed sign-ins are blocked for a while.
+    token = null;
+    const victim = `lockout.${Date.now()}@example.com`;
+    for (let i = 0; i < 5; i += 1) {
+      await call('POST', '/auth/login', { email: victim, password: 'wrong-password-1' }, 401);
+    }
+    await call('POST', '/auth/login', { email: victim, password: 'wrong-password-1' }, 429);
+    step('login blocked after 5 failed attempts (429)');
 
     token = creator.creatorToken;
     const removed2 = await call('DELETE', `/creator/me/social-profiles/${creator.profileId}`);

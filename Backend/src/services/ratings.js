@@ -6,6 +6,7 @@ const pool = require('../db');
 const ml = require('./mlClient');
 const { ApiError } = require('../lib/http');
 const intelligence = require('./intelligence');
+const snapshots = require('./performanceSnapshots');
 
 const METRICS = ['reach', 'engagement', 'clicks', 'conversions'];
 
@@ -39,7 +40,7 @@ const toRating = (r) => ({
 });
 
 /** Inserts rated results (one statement; the database is remote). */
-async function saveRatings(db, rows) {
+async function saveRating(db, rows) {
   if (!rows.length) return;
   await db.query(
     `insert into performance_ratings (campaign_id, campaign_ref, creator_id, campaign_name,
@@ -97,10 +98,11 @@ function ratingRow(base, rating, modelVersion) {
 }
 
 /**
- * evaluateCampaign(): the business records each selected creator's final metrics; the ML
- * service rates every creator against their prediction and evaluates the campaign; ratings
- * are stored, the campaign becomes COMPLETED, and each creator's long-term intelligence is
- * recalculated from their full rating history (SFR-035..038).
+ * evaluateCampaign() (UC-14, sequence 5.4.14): the business's final metrics are stored as a
+ * 'final' PerformanceSnapshot (saveSnapshot), read back with getLatest(), and sent to the ML
+ * service, which rates every creator against their prediction and evaluates the campaign;
+ * ratings are stored (saveRating), the campaign becomes COMPLETED (updateStatus), and each
+ * creator's long-term intelligence is recalculated (updateScores) (SFR-035..038).
  * results[i]: { creatorId, reach?, engagement?, clicks?, conversions?, deliverablesDelivered?,
  *               daysLate?, payout? }
  */
@@ -122,6 +124,12 @@ async function evaluateCampaign(businessId, campaignId, results) {
     throw new ApiError(422, 'NO_PREDICTION',
       'Every creator must come from this campaign\'s AI recommendations (their prediction is needed to rate them)');
   }
+
+  // saveSnapshot() → getLatest(): the final metrics the evaluation is based on.
+  await snapshots.saveSnapshot(pool, campaignId, results, { kind: 'final' });
+  const latest = (await snapshots.getLatest(pool, campaignId))
+    .filter((snap) => predBy[snap.creatorId] && results.some((r) => r.creatorId === snap.creatorId));
+  results = latest.map((snap) => ({ ...snap, creatorId: snap.creatorId }));
 
   const planned = Object.values(campaign.deliverables).reduce((s, n) => s + n, 0);
   const pick = (r) => Object.fromEntries(METRICS.map((m) => [m, r[m] ?? null]));
@@ -167,7 +175,7 @@ async function evaluateCampaign(businessId, campaignId, results) {
   try {
     await client.query('begin');
     await client.query('delete from performance_ratings where campaign_id = $1', [campaignId]);
-    await saveRatings(client, rows);
+    await saveRating(client, rows);
     await client.query(
       `update campaigns set status = 'COMPLETED', evaluation = $2, completed_at = now(),
           updated_at = now() where id = $1`,
@@ -208,6 +216,28 @@ async function getCampaignEvaluation(businessId, campaignId) {
   };
 }
 
+/**
+ * Campaign report for a creator who took part (UC-14 step 5): the campaign's final
+ * evaluation and only that creator's own rating (other creators' ratings stay private).
+ */
+async function getCampaignReportForCreator(creatorId, campaignId) {
+  const { rows } = await pool.query(
+    `select r.*, c.display_name, k.name as c_name, k.status, k.objective, k.evaluation,
+            k.completed_at
+       from performance_ratings r
+       join creator_profiles c on c.id = r.creator_id
+       join campaigns k on k.id = r.campaign_id
+      where r.campaign_id = $1 and r.creator_id = $2`, [campaignId, creatorId]);
+  const r = rows[0];
+  if (!r) throw new ApiError(404, 'NOT_FOUND', 'No report for this campaign');
+  return {
+    campaign: { id: campaignId, name: r.c_name, status: r.status, objective: r.objective,
+      completedAt: r.completed_at },
+    evaluation: r.evaluation,
+    ratings: [{ ...toRating(r), creatorId: r.creator_id, creatorName: r.display_name }],
+  };
+}
+
 /** PerformanceRating.getHistory(creatorId): long-term score + every past rating. */
 async function getHistory(creatorId) {
   const creator = (await pool.query(
@@ -236,5 +266,6 @@ async function getHistory(creatorId) {
 }
 
 module.exports = {
-  evaluateCampaign, getCampaignEvaluation, getHistory, saveRatings, ratingRow,
+  evaluateCampaign, getCampaignEvaluation, getCampaignReportForCreator, getHistory, saveRating,
+  ratingRow,
 };

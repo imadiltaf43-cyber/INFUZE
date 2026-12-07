@@ -86,10 +86,45 @@ router.post('/register', async (req, res) => {
   }
 });
 
+// Login protection (SRDS 4.3.1.6): after MAX_FAILED wrong passwords for an account within
+// LOCK_MINUTES, that account's logins are blocked for LOCK_MINUTES. In memory: resets on restart.
+const MAX_FAILED = 5;
+const LOCK_MINUTES = 15;
+const failedLogins = new Map(); // email → { count, first, lockedUntil }
+
+function loginBlocked(email) {
+  const f = failedLogins.get(email);
+  if (!f) return 0;
+  const now = Date.now();
+  if (f.lockedUntil && f.lockedUntil > now) return Math.ceil((f.lockedUntil - now) / 60000);
+  if (now - f.first > LOCK_MINUTES * 60000) failedLogins.delete(email);
+  return 0;
+}
+
+function recordFailedLogin(email) {
+  const now = Date.now();
+  if (failedLogins.size > 10000) { // drop expired entries so unknown emails cannot grow it forever
+    for (const [k, v] of failedLogins) {
+      if (now - v.first > LOCK_MINUTES * 60000 && !(v.lockedUntil > now)) failedLogins.delete(k);
+    }
+  }
+  const f = failedLogins.get(email);
+  const entry = !f || now - f.first > LOCK_MINUTES * 60000 ? { count: 0, first: now } : f;
+  entry.count += 1;
+  if (entry.count >= MAX_FAILED) entry.lockedUntil = now + LOCK_MINUTES * 60000;
+  failedLogins.set(email, entry);
+}
+
 router.post('/login', async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return fail(res, 400, 'VALIDATION', parsed.error.issues[0].message);
   const { email, password } = parsed.data;
+  const key = email.toLowerCase();
+  const minutes = loginBlocked(key);
+  if (minutes) {
+    return fail(res, 429, 'TOO_MANY_ATTEMPTS',
+      `Too many failed sign-in attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
+  }
   try {
     const result = await pool.query('select * from users where email = $1', [email.toLowerCase()]);
     const user = result.rows[0];
@@ -97,8 +132,10 @@ router.post('/login', async (req, res) => {
       return fail(res, 401, 'USE_GOOGLE', 'This account uses Google sign-in. Tap "Sign in with Google".');
     }
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      recordFailedLogin(key);
       return fail(res, 401, 'BAD_LOGIN', 'Wrong email or password');
     }
+    failedLogins.delete(key);
     res.json({ user: publicUser(user), token: makeToken(user) });
   } catch (e) {
     console.error(e);

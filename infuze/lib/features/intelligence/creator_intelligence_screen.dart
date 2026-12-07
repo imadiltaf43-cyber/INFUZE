@@ -722,7 +722,7 @@ class _RiskCheck extends StatelessWidget {
         AppColors.onErrorContainer,
         Icons.gpp_bad_outlined,
         'Reliability Check: High Risk',
-        'Patterns match fake followers or bought engagement.',
+        'Unusual growth or engagement patterns. Review carefully before committing budget.',
       ),
     };
     return Container(

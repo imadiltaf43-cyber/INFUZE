@@ -15,6 +15,12 @@ class CampaignRepository {
           .map((e) => Campaign.fromJson(e as Map<String, dynamic>))
           .toList();
 
+  /// getDetails(): one campaign with its match and shortlist counts.
+  Future<Campaign> get(String campaignId) async => Campaign.fromJson(
+    (await _api.get('/campaigns/$campaignId'))['campaign']
+        as Map<String, dynamic>,
+  );
+
   /// createCampaign() then generateRequirementProfile().
   Future<Campaign> create(CampaignDraft draft) async {
     final created = Campaign.fromJson(
@@ -152,6 +158,11 @@ final recommendationsProvider = AsyncNotifierProvider.autoDispose
 final matchDetailProvider = FutureProvider.autoDispose
     .family<CreatorMatch, (String campaignId, String matchId)>(
       (ref, ids) => ref.read(campaignRepositoryProvider).match(ids.$1, ids.$2),
+    );
+
+final campaignDetailProvider = FutureProvider.autoDispose
+    .family<Campaign, String>(
+      (ref, campaignId) => ref.read(campaignRepositoryProvider).get(campaignId),
     );
 
 final shortlistProvider = FutureProvider.autoDispose

@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
+import 'campaign_report_screen.dart';
 import 'performance_models.dart';
 import 'performance_repository.dart';
 
@@ -89,7 +90,24 @@ class _PerformanceHistoryScreenState
                   ),
                   const SizedBox(height: AppSpacing.md),
                   for (final r in shown) ...[
-                    RatingCard(rating: r, onTap: () => showRatingDetail(context, r)),
+                    RatingCard(
+                      rating: r,
+                      onTap: () => showRatingDetail(
+                        context,
+                        r,
+                        // UC-14 step 5: a creator opens the report of a campaign they took part in.
+                        onOpenReport: widget.creatorId == 'me' && r.campaignId != null
+                            ? () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => CampaignReportScreen(
+                                    campaignId: r.campaignId!,
+                                    forCreator: true,
+                                  ),
+                                ),
+                              )
+                            : null,
+                      ),
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                   ],
                 ],
@@ -586,7 +604,11 @@ class RatingCard extends StatelessWidget {
 }
 
 /// How one score was calculated: verdict, predicted vs actual, score components.
-Future<void> showRatingDetail(BuildContext context, PerformanceRating r) {
+Future<void> showRatingDetail(
+  BuildContext context,
+  PerformanceRating r, {
+  VoidCallback? onOpenReport,
+}) {
   const metrics = ['reach', 'engagement', 'clicks', 'conversions'];
   const metricNames = {
     'reach': 'Reach',
@@ -733,6 +755,17 @@ Future<void> showRatingDetail(BuildContext context, PerformanceRating r) {
               icon: Icons.info_outline,
               text: 'Partial data: some final metrics were not available, so the '
                   'score uses the parts that were.',
+            ),
+          ],
+          if (onOpenReport != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            SecondaryButton(
+              label: 'View Campaign Report',
+              icon: Icons.assessment_outlined,
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                onOpenReport();
+              },
             ),
           ],
         ],

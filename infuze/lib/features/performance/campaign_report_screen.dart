@@ -11,8 +11,15 @@ import 'performance_repository.dart';
 /// Campaign report (UC-14 step 5): the final evaluation (above / on / below expectations,
 /// SFR-037) and each creator's data-driven performance rating (SFR-036).
 class CampaignReportScreen extends ConsumerWidget {
-  const CampaignReportScreen({super.key, required this.campaignId});
+  const CampaignReportScreen({
+    super.key,
+    required this.campaignId,
+    this.forCreator = false,
+  });
   final String campaignId;
+
+  /// Creator view: the campaign evaluation and only their own rating.
+  final bool forCreator;
 
   static const _metricNames = {
     'reach': 'Reach',
@@ -23,7 +30,10 @@ class CampaignReportScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final value = ref.watch(campaignReportProvider(campaignId));
+    final provider = forCreator
+        ? creatorCampaignReportProvider(campaignId)
+        : campaignReportProvider(campaignId);
+    final value = ref.watch(provider);
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -33,7 +43,7 @@ class CampaignReportScreen extends ConsumerWidget {
       ),
       body: AsyncBody(
         value: value,
-        onRetry: () => ref.invalidate(campaignReportProvider(campaignId)),
+        onRetry: () => ref.invalidate(provider),
         data: (r) => ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.marginMobile,
@@ -97,7 +107,10 @@ class CampaignReportScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              SectionHeader(title: 'Creator Ratings', count: '${r.ratings.length}'),
+              SectionHeader(
+                title: forCreator ? 'Your Rating' : 'Creator Ratings',
+                count: forCreator ? null : '${r.ratings.length}',
+              ),
               const SizedBox(height: AppSpacing.sm),
               for (final rating in r.ratings) ...[
                 RatingCard(

@@ -1,6 +1,6 @@
 # Creator Intelligence — evaluation
 
-Generated 2026-12-05T18:38:18+00:00 · model `intel-1.0` · 320 creators, 16 planted fakes.
+Generated 2026-12-07T18:30:57+00:00 · model `intel-1.0` · 320 creators, 16 planted fakes.
 
 ## Segmentation (K-Means)
 
@@ -20,9 +20,9 @@ Chosen **k = 4** (best silhouette in 3–6, 0.3277).
 
 | Segment | Creators | Median followers | Median 6-month growth | Median engagement | Generated as 'rising' |
 |---|---|---|---|---|---|
-| Emerging Creator | 92 | 20,426 | 2.6% | 2.94% | 4% |
-| Engaged Niche Creator | 86 | 57,280 | 3.1% | 4.92% | 7% |
-| Established Star | 81 | 747,785 | 3.3% | 1.76% | 9% |
+| Best Value | 92 | 20,426 | 2.6% | 2.94% | 4% |
+| High Engagement | 86 | 57,280 | 3.1% | 4.92% | 7% |
+| High Reach | 81 | 747,785 | 3.3% | 1.76% | 9% |
 | Rising Creator | 61 | 75,542 | 47.0% | 3.2% | 80% |
 
 The last column uses the generator's hidden trajectory label as a sanity check: the 'Rising Creator' segment should be made almost entirely of creators generated as rising.

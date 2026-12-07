@@ -143,10 +143,11 @@ class IntelligenceModel:
             names[c] = name
             free.discard(c)
 
-        take("Established Star", "followers")
+        # SRDS SFR-010 segment names.
+        take("High Reach", "followers")
         take("Rising Creator", "growth")
-        take("Engaged Niche Creator", "engagement")
-        take("Emerging Creator", "followers", reverse=False)
+        take("High Engagement", "engagement")
+        take("Best Value", "followers", reverse=False)  # smallest accounts → lowest fees
         for c in free:
             names[c] = "Steady Performer"
         return names
@@ -181,18 +182,25 @@ class IntelligenceModel:
             return "MEDIUM"
         return "LOW"
 
+    def detect_anomalies(self, d: dict) -> tuple[float, float, list[str], str]:
+        """detectAnomalies(features): Isolation Forest score + rule signals → internal risk level."""
+        raw, anomaly_pct = self.anomaly(d)
+        sig = self.signals(d)
+        return raw, anomaly_pct, sig, self.risk_level(anomaly_pct, len(sig))
+
+    def assign_segment(self, d: dict) -> str:
+        """assignSegment(features): K-Means cluster → segment name."""
+        segment_id = int(self.kmeans.predict(
+            self.km_scaler.transform([[d[k] for k in SEGMENT_FEATURES]]))[0])
+        return self.segment_names[segment_id]
+
     def analyze(self, features: dict) -> dict:
         limited = features.get("weeks_of_data", 26) < MIN_HISTORY_WEEKS
         if limited and self.ts_medians:
             features = features | self.ts_medians
         d = _derived(features, self.er_coef)
-        raw, anomaly_pct = self.anomaly(d)
-        sig = self.signals(d)
-        risk = self.risk_level(anomaly_pct, len(sig))
-
-        segment_id = int(self.kmeans.predict(
-            self.km_scaler.transform([[d[k] for k in SEGMENT_FEATURES]]))[0])
-        segment = self.segment_names[segment_id]
+        raw, anomaly_pct, sig, risk = self.detect_anomalies(d)
+        segment = self.assign_segment(d)
 
         # Engagement reliability: how strong (vs. peers of similar size) and how steady.
         # Suspiciously high engagement is capped so it cannot buy a top score.

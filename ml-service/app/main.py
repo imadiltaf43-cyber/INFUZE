@@ -139,13 +139,25 @@ def analyze_creator(req: AnalyzeRequest):
 
 @app.post("/ml/match", dependencies=[Depends(check_key)])
 def match_creators(req: MatchRequest):
-    """Weighted 0-100 match score with breakdown, ranked."""
+    """Weighted 0-100 match score (8 factors, one from the XGBoost model) with breakdown, ranked."""
     m = models()
     campaign = req.campaign.model_dump()
     creators = [_creator_dict(c) for c in req.creators]
     history = {c["creatorId"]: c["history"] for c in creators if c["history"]}
+    weeks = {c.creatorId: c.weeksOfData for c in req.creators}
+
+    def predict_fn(items):
+        """XGBoost predictions for every eligible creator (Predicted performance factor)."""
+        rows = [feature_row(campaign, platform, cd["intelligence"], comp["facts"])
+                for cd, platform, comp in items]
+        ctx = [{"weeksOfData": weeks.get(cd["creatorId"], 26),
+                "hasHistory": bool(cd["history"] and cd["history"].get("campaigns")),
+                "riskLevel": cd["intelligence"].get("riskLevel", "MEDIUM")}
+               for cd, _, _ in items]
+        return m["pred"].predict(rows, ctx)
+
     return match(campaign, creators, history, limit=req.limit,
-                 exclude_high_risk=req.excludeHighRisk)
+                 exclude_high_risk=req.excludeHighRisk, predict_fn=predict_fn)
 
 
 @app.post("/ml/predict", dependencies=[Depends(check_key)])

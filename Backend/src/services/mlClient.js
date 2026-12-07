@@ -30,7 +30,7 @@ async function call(path, body, timeoutMs = 60_000) {
 
 module.exports = {
   analyzeCreator: (payload) => call('/ml/analyze-creator', payload),
-  match: (payload) => call('/ml/match', payload),
-  predict: (payload) => call('/ml/predict', payload),
+  matchCreators: (payload) => call('/ml/match', payload),
+  predictPerformance: (payload) => call('/ml/predict', payload),
   evaluateCampaign: (payload) => call('/ml/evaluate-campaign', payload, 120_000),
 };

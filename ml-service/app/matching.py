@@ -1,9 +1,11 @@
 """
 Campaign ↔ creator matching (Module 3, matchCreators()).
 
-Each creator gets seven component scores in [0, 1]. The match score is their weighted
-sum on a 0-100 scale, and the breakdown is returned so the app (and the LLM
-explanation) can show *why* a creator ranks where they do.
+Each creator gets eight component scores in [0, 1]. Seven are computed from the creator
+intelligence and campaign requirements; the eighth, Predicted performance, comes from the
+XGBoost prediction model (expected result on the campaign's primary metric, absolute and
+per rupee). The match score is their weighted sum on a 0-100 scale, and the breakdown is
+returned so the app (and the LLM explanation) can show *why* a creator ranks where they do.
 """
 
 from __future__ import annotations
@@ -11,15 +13,17 @@ from __future__ import annotations
 import math
 
 from .catalog import DELIVERABLE_WEIGHT, PROVINCES, RELATED_NICHES
+from .rating import PRIMARY
 
 WEIGHTS = {
-    "niche": .22,
-    "audience": .15,
-    "location": .10,
-    "engagement": .15,
-    "budget": .15,
-    "reliability": .13,
-    "history": .10,
+    "niche": .20,
+    "audience": .13,
+    "location": .09,
+    "engagement": .12,
+    "budget": .12,
+    "reliability": .12,
+    "history": .07,
+    "performance": .15,  # XGBoost-predicted outcome for the campaign objective (SRDS 3.3.3.3)
 }
 LABELS = {
     "niche": "Niche fit",
@@ -29,6 +33,7 @@ LABELS = {
     "budget": "Budget fit",
     "reliability": "Reliability",
     "history": "Past campaign results",
+    "performance": "Predicted performance",
 }
 RISK_FACTOR = {"LOW": 1.0, "MEDIUM": .75, "HIGH": .3}
 AGE_RANGES = {"13-17": (13, 17), "18-24": (18, 24), "25-34": (25, 34), "35-44": (35, 44),
@@ -84,7 +89,7 @@ def creation_cost(price_per_post: float | None, deliverables: dict[str, int]) ->
 
 # ---------------------------------------------------------------- components
 def components(campaign: dict, creator: dict, platform: dict, history: dict | None) -> dict:
-    """All seven component scores in [0, 1] plus the raw facts behind them."""
+    """The component scores in [0, 1] plus the raw facts behind them (performance is set later)."""
     audience = platform.get("audience") or {}
     intel = creator.get("intelligence") or {}
     cities = campaign.get("cities") or []
@@ -131,6 +136,7 @@ def components(campaign: dict, creator: dict, platform: dict, history: dict | No
             "niche": niche, "audience": audience_score, "location": location,
             "engagement": engagement, "budget": budget, "reliability": reliability,
             "history": past,
+            "performance": .5,  # filled in by match() from the XGBoost prediction
         },
         "facts": {
             "nicheFit": niche,
@@ -164,13 +170,54 @@ def score(comp: dict) -> tuple[float, list[dict]]:
     return total, breakdown
 
 
+def _percentile_ranks(values: list[float]) -> list[float]:
+    """0 (lowest) … 1 (highest); ties share their average rank."""
+    n = len(values)
+    if n == 1:
+        return [1.0]
+    order = sorted(range(n), key=lambda i: values[i])
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = ((i + j) / 2) / (n - 1)
+        i = j + 1
+    return ranks
+
+
+def performance_scores(campaign: dict, comps: list[dict], preds: list[dict]) -> None:
+    """
+    Predicted-performance component from the XGBoost predictions: half how much the creator
+    is expected to deliver on the campaign's primary metric, half how much per rupee, both as
+    percentile ranks among the eligible creators. Written into each comp in place.
+    """
+    metric = PRIMARY.get(campaign.get("objective"), "reach")
+    expected = [float(p[metric]["expected"]) for p in preds]
+    cost = [float(c["facts"].get("estimatedCost") or c["facts"]["budgetPerCreator"] or 1)
+            for c in comps]
+    value = [e / max(k, 1.0) for e, k in zip(expected, cost)]
+    for comp, a, b, e, v in zip(comps, _percentile_ranks(expected), _percentile_ranks(value),
+                                expected, value):
+        comp["scores"]["performance"] = .5 * a + .5 * b
+        comp["facts"]["predictedMetric"] = metric
+        comp["facts"]["predictedExpected"] = round(e)
+        comp["facts"]["predictedPer1000Rs"] = round(v * 1000, 2)
+
+
 def match(campaign: dict, creators: list[dict], history: dict[str, dict], limit: int = 20,
-          exclude_high_risk: bool = True) -> dict:
+          exclude_high_risk: bool = True, predict_fn=None) -> dict:
     """
     Ranks creators for a campaign. Hard filter: the creator must be on the campaign's
     platform. High-risk creators are excluded by default and counted in the response.
+
+    `predict_fn(items)` (items: list of (creator, platform, comp)) returns one prediction per
+    item from the XGBoost model; it feeds the Predicted performance component. Without it
+    that component is neutral (0.5).
     """
-    results, excluded_risk, excluded_platform = [], 0, 0
+    eligible, excluded_risk, excluded_platform = [], 0, 0
     for c in creators:
         platform = next((p for p in c.get("platforms", [])
                          if p["platform"] == campaign["platform"]), None)
@@ -180,7 +227,13 @@ def match(campaign: dict, creators: list[dict], history: dict[str, dict], limit:
         if exclude_high_risk and (c.get("intelligence") or {}).get("riskLevel") == "HIGH":
             excluded_risk += 1
             continue
-        comp = components(campaign, c, platform, history.get(c["creatorId"]))
+        eligible.append((c, platform, components(campaign, c, platform, history.get(c["creatorId"]))))
+
+    if predict_fn and eligible:
+        performance_scores(campaign, [comp for _, _, comp in eligible], predict_fn(eligible))
+
+    results = []
+    for c, _, comp in eligible:
         total, breakdown = score(comp)
         ranked = sorted(breakdown, key=lambda b: b["score"], reverse=True)
         results.append({
@@ -200,4 +253,6 @@ def match(campaign: dict, creators: list[dict], history: dict[str, dict], limit:
         "eligible": len(results),
         "excludedHighRisk": excluded_risk,
         "excludedNoPlatform": excluded_platform,
+        "scorer": "weighted factors + XGBoost predicted performance" if predict_fn
+                  else "weighted factors",
     }

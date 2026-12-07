@@ -46,8 +46,19 @@ router.get('/:id/intelligence', requireAuth, requireRole('creator', 'business'),
   if (!id) return;
   // Platform-linked profiles older than a week are fetched again in the background.
   if (req.user.role === 'creator') social.refreshStaleProfiles(id);
-  res.json(await intelligence.getIntelligenceProfile(id));
+  res.json(await intelligence.getSummary(id, req.user.role));
 });
+
+// GET /api/v1/creator/me/campaigns/:campaignId/report — campaign report for the creator (UC-14)
+router.get('/:id/campaigns/:campaignId/report', requireAuth, requireRole('creator'),
+  async (req, res) => {
+    const id = await resolveCreator(req, res);
+    if (!id) return;
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.campaignId)) {
+      return fail(res, 400, 'VALIDATION', 'Invalid campaign');
+    }
+    res.json(await ratings.getCampaignReportForCreator(id, req.params.campaignId));
+  });
 
 // GET /api/v1/creator/:id/performance-history — View Performance History (UC-14 extension)
 router.get('/:id/performance-history', requireAuth, requireRole('creator', 'business'),
@@ -103,7 +114,7 @@ router.post('/:id/social-profiles/:profileId/refresh', requireAuth, requireRole(
     if (!PROFILE_ID.test(req.params.profileId)) {
       return fail(res, 404, 'NOT_FOUND', 'Social profile not found');
     }
-    res.json(await social.refreshProfile(id, req.params.profileId));
+    res.json(await social.syncData(id, req.params.profileId));
   });
 
 // POST /api/v1/creator/me/social-profiles/:profileId/analytics — Upload Creator Analytics

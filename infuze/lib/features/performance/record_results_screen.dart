@@ -145,6 +145,17 @@ class _RecordResultsScreenState extends ConsumerState<RecordResultsScreen> {
             AppSpacing.xl,
           ),
           children: [
+            // UC-14 pre-condition: the campaign end date should have passed.
+            if (widget.campaign.endDate.isAfter(DateTime.now())) ...[
+              InfoNote(
+                icon: Icons.event_busy_outlined,
+                text:
+                    'This campaign ends on ${Fmt.dayMonth(widget.campaign.endDate)}, ${widget.campaign.endDate.year}. Final '
+                    'results are normally recorded after the end date, once every post '
+                    'has run its course.',
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             const InfoNote(
               icon: Icons.insights_outlined,
               text:

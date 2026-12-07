@@ -35,7 +35,7 @@ the ML service, OpenAI and social APIs.
 - Authentication: register with role selection, login, Google sign-in. No email verification.
   Password reset is NOT built yet (needs an email service); "Recover access" shows "coming soon".
 - Design system is in `infuze/lib/core/theme/` and shared widgets in `infuze/lib/shared/widgets/`.
-- Built for the 7th-semester use case: migrations 001–005; profiles (GET/PUT /profile/business|creator);
+- Built for the 7th-semester use case: migrations 001–007; profiles (GET/PUT /profile/business|creator);
   role-based homes; generated demo data (db/seed.py); ml-service (analyze-creator, match, predict);
   Creator Intelligence screen; Create Campaign (+ AI auto-fill); AI Recommendations, Match Detail, Shortlist.
 - UC-04 Link Social Profile: the creator only pastes a profile link (validateUrl + saveProfile). The API then
@@ -54,6 +54,15 @@ the ML service, OpenAI and social APIs.
   creator's long-term score (recency-weighted) updates in Creator Intelligence and is used by matching.
   Seeded past campaigns are rated too (analyze-all). Screens: Record Results, Campaign Report,
   Performance History (creator home + match detail). Live monitoring is still not built.
+- Final results are stored as `performance_snapshots` (kind `final`, `saveSnapshot()` / `getLatest()`);
+  live monitoring will add `periodic` ones. Creators open their own campaign report from Performance History.
+- Matching has 8 factors: niche, audience, location, engagement, budget, reliability, history and
+  `performance` (XGBoost predicted primary metric + value per rupee). Recommendations show the top 3–5
+  (`creatorCount`), the rest under "Other Suitable Creators".
+- Segments (SFR-010): High Reach, High Engagement, Rising Creator, Best Value (fallback Steady Performer).
+  Businesses get a summarised risk level only (no anomaly score / signals).
+- Campaign Overview screen (campaign taps open it): lifecycle stepper, requirement profile, actions per stage.
+- Login lockout: 5 failed attempts → 429 for 15 minutes (in memory).
 - `npm run smoke` (Backend) checks the whole flow end to end, including UC-04 and UC-14;
   `npm run test:platform` checks the YouTube/Instagram parsing and niche detection offline.
 - OpenAI is optional: without OPENAI_API_KEY, auto-fill uses keyword rules and explanations use templates.
@@ -72,7 +81,7 @@ creator_intelligence, campaigns, optimization_plans, campaign_health, creator_ma
 performance_predictions, shortlists, performance_snapshots, performance_ratings, proposals,
 negotiation_offers, agreements, workspaces, messages, deliverables, content_submissions,
 revision_requests.
-Campaign status values: DRAFT, ACTIVE, LIVE, COMPLETED.
+Campaign status values: DRAFT, MATCHING (recommendations ready, UC-07), ACTIVE, LIVE, COMPLETED.
 
 ## Conventions
 - Class and method names follow the SRDS class diagram, e.g. `createCampaign()`,

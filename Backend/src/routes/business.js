@@ -7,7 +7,7 @@ const router = express.Router();
 
 router.get('/dashboard', requireAuth, requireRole('business'), async (req, res) => {
   const businessId = await campaigns.businessIdForUser(req.user.id);
-  res.json(await campaigns.dashboard(businessId));
+  res.json(await campaigns.viewDashboard(businessId));
 });
 
 module.exports = router;

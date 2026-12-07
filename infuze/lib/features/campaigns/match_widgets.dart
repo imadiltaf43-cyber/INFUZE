@@ -479,6 +479,7 @@ class _AttributionRow extends StatelessWidget {
     'budget': Icons.account_balance_wallet_outlined,
     'reliability': Icons.verified_user_outlined,
     'history': Icons.history_toggle_off,
+    'performance': Icons.insights_outlined,
   };
 
   @override

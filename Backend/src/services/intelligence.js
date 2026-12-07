@@ -77,6 +77,11 @@ async function analyzeCreator(creatorId) {
       'Connect a social profile or upload analytics before running the analysis');
   }
   const result = await ml.analyzeCreator(payload);
+  return updateScores(creatorId, result);
+}
+
+/** updateScores(): stores the ML result (scores, risk, segment, features) for the creator. */
+async function updateScores(creatorId, result) {
   const s = result.scores;
   // Engineered features + a few display values the app needs later.
   const features = {
@@ -115,8 +120,51 @@ async function analyzeCreator(creatorId) {
   return toIntelligence(rows[0]);
 }
 
-/** Everything the Creator Intelligence Profile screen shows. */
-async function getIntelligenceProfile(creatorId) {
+/**
+ * isUpToDate(): the stored intelligence is newer than the creator's latest metrics snapshot
+ * and latest performance rating.
+ */
+async function isUpToDate(creatorId) {
+  const r = (await pool.query(
+    `select ci.updated_at,
+            (select max(m.recorded_at) from creator_metrics m
+               join social_profiles sp on sp.id = m.profile_id
+              where sp.creator_id = $1) as last_metric,
+            (select max(created_at) from performance_ratings where creator_id = $1) as last_rating
+       from creator_profiles c
+       left join creator_intelligence ci on ci.creator_id = c.id
+      where c.id = $1`,
+    [creatorId]
+  )).rows[0];
+  if (!r || !r.last_metric) return true; // nothing to analyse yet
+  if (!r.updated_at) return false;
+  const analysed = new Date(r.updated_at);
+  const metricDay = new Date(r.last_metric);
+  return metricDay <= analysed && (!r.last_rating || new Date(r.last_rating) <= analysed);
+}
+
+/**
+ * getSummary(role): everything the Creator Intelligence Profile screen shows (UC-05).
+ * Re-analyses first when the stored intelligence is out of date. A business sees the scores
+ * and a summarised reliability indicator (risk level) only; the internal anomaly score and
+ * risk signals are shown to the creator themselves (SRDS 4.2.1.2).
+ */
+async function getSummary(creatorId, role = 'creator') {
+  if (!(await isUpToDate(creatorId))) {
+    try {
+      await analyzeCreator(creatorId);
+    } catch (e) {
+      console.warn('[intelligence] refresh failed:', e.message);
+    }
+  }
+  const summary = await loadSummary(creatorId);
+  if (role === 'business' && summary.intelligence) {
+    summary.intelligence = { ...summary.intelligence, anomalyScore: null, riskSignals: [] };
+  }
+  return summary;
+}
+
+async function loadSummary(creatorId) {
   const creator = (await pool.query(
     `select c.id, c.display_name, c.niche, c.location, c.bio, c.price_per_post, ci.*
        from creator_profiles c
@@ -208,4 +256,6 @@ async function creatorIdForUser(userId) {
   return r.rows[0]?.id ?? null;
 }
 
-module.exports = { analyzeCreator, getIntelligenceProfile, creatorIdForUser, loadMetricsPayload };
+module.exports = {
+  analyzeCreator, updateScores, isUpToDate, getSummary, creatorIdForUser, loadMetricsPayload,
+};

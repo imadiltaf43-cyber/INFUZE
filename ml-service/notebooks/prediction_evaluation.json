@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T18:41:59+00:00",
+  "generated_at": "2026-12-07T18:34:27+00:00",
   "model_version": "pred-1.0",
   "algorithm": "XGBoost quantile regression (10th/50th/90th percentile) on log1p(target)",
   "training_rows": 1437,

@@ -1,6 +1,6 @@
 # Post-campaign performance rating — sanity check
 
-Generated 2026-12-05T18:41:59+00:00. 1437 past creator results rated, 309 creators with a long-term score.
+Generated 2026-12-07T18:34:28+00:00. 1437 past creator results rated, 309 creators with a long-term score.
 
 Each result is compared with the model's out-of-fold prediction (made without seeing that campaign) plus the delivery record. Formula: see ml-service/app/rating.py.
 

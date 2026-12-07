@@ -164,12 +164,14 @@ async function extractRequirements(text) {
 }
 
 // ------------------------------------------------------------------------------------------
-// explainMatch(): 2-3 sentence explanation of a match + prediction
+// explainRecommendation(): 2-3 sentence explanation of a match + prediction
 // ------------------------------------------------------------------------------------------
 const pct = (x) => `${Math.round(x * 100)}%`;
 const compact = (n) =>
   n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n);
 const rs = (n) => `Rs. ${Math.round(n).toLocaleString('en-US')}`;
+
+const METRIC_WORD = { reach: 'reach', engagement: 'engagement', clicks: 'clicks', conversions: 'conversions' };
 
 /** Deterministic explanation built from the score breakdown (no LLM). */
 function templateExplanation(campaign, creator, match, prediction) {
@@ -186,6 +188,9 @@ function templateExplanation(campaign, creator, match, prediction) {
     reasons.push(`${pct(f.audienceGeoShare)} of their audience is in your target cities`);
   }
   if (by.engagement >= 70) reasons.push('their engagement is strong and consistent');
+  if (by.performance >= 80 && f.predictedMetric) {
+    reasons.push(`the AI model predicts strong ${METRIC_WORD[f.predictedMetric] || f.predictedMetric} for your budget`);
+  }
   if (by.budget >= 99 && f.estimatedCost) {
     reasons.push(`their estimated fee (${rs(f.estimatedCost)}) fits your per-creator budget`);
   }
@@ -211,8 +216,8 @@ function templateExplanation(campaign, creator, match, prediction) {
   return text;
 }
 
-/** explainMatch() → { text, source }. */
-async function explainMatch(campaign, creator, match, prediction) {
+/** explainRecommendation() → { text, source }. */
+async function explainRecommendation(campaign, creator, match, prediction) {
   if (enabled()) {
     try {
       const facts = {
@@ -240,7 +245,7 @@ async function explainMatch(campaign, creator, match, prediction) {
       ], { maxTokens: 180 });
       return { text: text.trim(), source: 'openai' };
     } catch (e) {
-      console.warn('[llm] explainMatch fell back to template:', e.message);
+      console.warn('[llm] explainRecommendation fell back to template:', e.message);
     }
   }
   return { text: templateExplanation(campaign, creator, match, prediction), source: 'template' };
@@ -271,6 +276,6 @@ async function classifyNiche({ bio, captions = [], topics = [] }) {
 }
 
 module.exports = {
-  extractRequirements, extractRequirementsWithRules, explainMatch, templateExplanation, enabled,
+  extractRequirements, extractRequirementsWithRules, explainRecommendation, templateExplanation, enabled,
   classifyNiche,
 };

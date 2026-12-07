@@ -268,7 +268,7 @@ async function refreshStaleProfiles(creatorId) {
 }
 
 /** POST .../refresh — fetch one profile again now. */
-async function refreshProfile(creatorId, profileId) {
+async function syncData(creatorId, profileId) {
   const row = await getOwnedProfile(creatorId, profileId);
   const retrieval = await retrieveCreatorData(creatorId, row);
   const analysis = retrieval.status === 'ok' ? await refreshIntelligence(creatorId) : {};
@@ -358,7 +358,7 @@ async function removeProfile(creatorId, profileId) {
 }
 
 module.exports = {
-  validateUrl, detectPlatform, listProfiles, saveProfile, linkSocialProfile, refreshProfile,
+  validateUrl, detectPlatform, listProfiles, saveProfile, linkSocialProfile, syncData,
   refreshStaleProfiles, retrieveCreatorData, addObservation, uploadAnalytics, removeProfile,
   availability: platformApi.availability,
 };

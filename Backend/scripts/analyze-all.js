@@ -11,7 +11,7 @@ const path = require('path');
 const pool = require('../src/db');
 const ml = require('../src/services/mlClient');
 const { analyzeCreator } = require('../src/services/intelligence');
-const { saveRatings, ratingRow } = require('../src/services/ratings');
+const { saveRating, ratingRow } = require('../src/services/ratings');
 
 const CONCURRENCY = 8;
 const DATA_DIR = path.join(__dirname, '..', '..', 'ml-service', 'data');
@@ -113,7 +113,7 @@ async function importSeedRatings() {
         }, rt, out.ratingVersion));
       }
     });
-    await saveRatings(pool, rows);
+    await saveRating(pool, rows);
     saved += rows.length;
   }
   const dist = (await pool.query(

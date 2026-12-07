@@ -5,25 +5,20 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
-import '../performance/campaign_report_screen.dart';
 import 'campaign_models.dart';
+import 'campaign_overview_screen.dart';
 import 'campaign_repository.dart';
 import 'create_campaign_screen.dart';
-import 'recommendations_screen.dart';
 
 void openCreateCampaign(BuildContext context) =>
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const CreateCampaignScreen()));
 
-/// Completed campaigns open their report; others open AI recommendations.
-void openRecommendations(BuildContext context, Campaign c) =>
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => c.status == 'COMPLETED'
-            ? CampaignReportScreen(campaignId: c.id)
-            : RecommendationsScreen(campaignId: c.id),
-      ),
-    );
+/// A campaign opens its overview: lifecycle, requirement profile and the actions per stage
+/// (recommendations, shortlist, results / report).
+void openCampaign(BuildContext context, Campaign c) => Navigator.of(context).push(
+  MaterialPageRoute(builder: (_) => CampaignOverviewScreen(campaignId: c.id)),
+);
 
 /// Campaigns tab (business): every campaign with its status and AI progress.
 class CampaignListScreen extends ConsumerWidget {
@@ -61,7 +56,7 @@ class CampaignListScreen extends ConsumerWidget {
               for (final c in list) ...[
                 CampaignCard(
                   campaign: c,
-                  onTap: () => openRecommendations(context, c),
+                  onTap: () => openCampaign(context, c),
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
@@ -86,6 +81,7 @@ class CampaignCard extends StatelessWidget {
       'LIVE' => StatusPill.info(label: 'Live'),
       'ACTIVE' => const StatusPill.warning(label: 'Active'),
       'COMPLETED' => const StatusPill.positive(label: 'Completed'),
+      'MATCHING' => const StatusPill.info(label: 'Matching'),
       _ => const StatusPill.neutral(label: 'Draft'),
     };
     final progress = c.status == 'COMPLETED'

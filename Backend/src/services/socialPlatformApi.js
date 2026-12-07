@@ -125,7 +125,9 @@ async function fetchInstagram(handle) {
     }
     // 10 / 200: the server's token lacks a required permission (instagram_manage_insights, ads_read…).
     if (err.code === 10 || err.code === 200) {
-      console.warn('[instagram] IG_ACCESS_TOKEN is missing a Business Discovery permission (see .env.example)');
+      console.warn(/blocked/i.test(err.message || '')
+        ? '[instagram] Meta has blocked API access for this app; check the app dashboard (Alerts)'
+        : '[instagram] IG_ACCESS_TOKEN is missing a Business Discovery permission (see .env.example)');
       throw new PlatformDataUnavailable('NOT_CONFIGURED', 'Automatic Instagram data is not fully set up on this server yet. Upload your analytics for now.');
     }
     throw new PlatformDataUnavailable('API_ERROR', 'Instagram could not be reached. Try again later.');

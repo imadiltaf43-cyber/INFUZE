@@ -111,7 +111,7 @@ class BusinessHomeScreen extends ConsumerWidget {
               for (final c in dash.campaigns) ...[
                 CampaignCard(
                   campaign: c,
-                  onTap: () => openRecommendations(context, c),
+                  onTap: () => openCampaign(context, c),
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],

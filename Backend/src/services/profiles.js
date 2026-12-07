@@ -32,20 +32,27 @@ const toCreator = (r) => ({
  * Creates the matching profile row for a new account. Call inside the
  * registration transaction with that transaction's client.
  */
+/** createBusinessProfile(): the empty business profile created at registration. */
+async function createBusinessProfile(db, user) {
+  await db.query(
+    `insert into business_profiles (user_id, business_name) values ($1, $2)
+     on conflict (user_id) do nothing`,
+    [user.id, user.full_name || user.email.split('@')[0]]
+  );
+}
+
+/** createCreatorProfile(): the empty creator profile created at registration. */
+async function createCreatorProfile(db, user) {
+  await db.query(
+    `insert into creator_profiles (user_id, display_name) values ($1, $2)
+     on conflict (user_id) do nothing`,
+    [user.id, user.full_name || null]
+  );
+}
+
+/** The matching profile for the user's role (Register Account: "Select Role"). */
 async function createProfileFor(db, user) {
-  if (user.role === 'business') {
-    await db.query(
-      `insert into business_profiles (user_id, business_name) values ($1, $2)
-       on conflict (user_id) do nothing`,
-      [user.id, user.full_name || user.email.split('@')[0]]
-    );
-  } else {
-    await db.query(
-      `insert into creator_profiles (user_id, display_name) values ($1, $2)
-       on conflict (user_id) do nothing`,
-      [user.id, user.full_name || null]
-    );
-  }
+  return user.role === 'business' ? createBusinessProfile(db, user) : createCreatorProfile(db, user);
 }
 
 /** viewProfile() for a business. Creates the row if an older account lacks one. */
@@ -133,6 +140,8 @@ async function updateCreatorProfile(userId, d) {
 
 module.exports = {
   createProfileFor,
+  createBusinessProfile,
+  createCreatorProfile,
   getBusinessProfile,
   getCreatorProfile,
   updateBusinessProfile,
