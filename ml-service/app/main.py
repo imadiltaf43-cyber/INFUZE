@@ -4,6 +4,7 @@ INFUZE ML service (FastAPI). Called only by the Node API.
   POST /ml/analyze-creator   creator intelligence (features, risk, segment, scores)
   POST /ml/match             ranked creators with a 0-100 score breakdown
   POST /ml/predict           reach / engagement / clicks / conversions ranges + confidence
+  POST /ml/evaluate-campaign performance ratings + final campaign evaluation (post-campaign)
   GET  /health
 
 Run:  .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
@@ -11,8 +12,6 @@ Run:  .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
 
 from __future__ import annotations
 
-import json
-import math
 import os
 from contextlib import asynccontextmanager
 
@@ -25,7 +24,8 @@ from .catalog import MODELS_DIR
 from .features import creator_features, platform_summary, snapshots_from_dicts
 from .matching import components, match
 from .prediction import feature_row
-from .schemas import (AnalyzeRequest, CreatorIn, MatchRequest, PredictRequest)
+from .rating import RATING_VERSION, evaluate_campaign, long_term, rate_creator
+from .schemas import (AnalyzeRequest, CreatorIn, EvaluateRequest, MatchRequest, PredictRequest)
 
 state: dict = {}
 
@@ -35,7 +35,6 @@ def load_models() -> None:
     try:
         state["intel"] = joblib.load(MODELS_DIR / "intelligence.joblib")
         state["pred"] = joblib.load(MODELS_DIR / "prediction.joblib")
-        state["history"] = json.loads((MODELS_DIR / "history.json").read_text())
     except FileNotFoundError:
         state.clear()
 
@@ -106,6 +105,7 @@ def _creator_dict(c: CreatorIn) -> dict:
         "location": c.location,
         "pricePerPost": c.pricePerPost,
         "intelligence": c.intelligence.model_dump(),
+        "history": c.history.model_dump() if c.history else None,
         "platforms": _platform_summaries(c),
     }
 
@@ -126,12 +126,8 @@ def analyze_creator(req: AnalyzeRequest):
     features = creator_features(profiles)
     result = m["intel"].analyze(features)
 
-    # Past campaign results (from the training history), as a 0-100 score.
-    hist = m["history"].get(req.creatorId)
-    if hist:
-        ratio = max(hist["performanceRatio"], 1e-3)
-        hist = hist | {"score": round(100 * min(1.0, max(0.0, .5 + .5 * math.log2(ratio))), 1)}
-    result["history"] = hist
+    # Long-term creator intelligence from the stored post-campaign ratings (SFR-038).
+    result["history"] = long_term([r.model_dump() for r in req.ratings])
 
     # How much to trust these numbers: more weeks of data → more confidence.
     weeks = features["weeks_of_data"]
@@ -147,7 +143,8 @@ def match_creators(req: MatchRequest):
     m = models()
     campaign = req.campaign.model_dump()
     creators = [_creator_dict(c) for c in req.creators]
-    return match(campaign, creators, m["history"], limit=req.limit,
+    history = {c["creatorId"]: c["history"] for c in creators if c["history"]}
+    return match(campaign, creators, history, limit=req.limit,
                  exclude_high_risk=req.excludeHighRisk)
 
 
@@ -162,11 +159,12 @@ def predict(req: PredictRequest):
         platform = next((p for p in cd["platforms"] if p["platform"] == campaign["platform"]), None)
         if platform is None:
             continue
-        history = m["history"].get(c.creatorId)
+        history = cd["history"]
         comp = components(campaign, cd, platform, history)
         intel = cd["intelligence"]
         rows.append(feature_row(campaign, platform, intel, comp["facts"]))
-        ctx.append({"weeksOfData": c.weeksOfData, "hasHistory": bool(history),
+        ctx.append({"weeksOfData": c.weeksOfData,
+                    "hasHistory": bool(history and history.get("campaigns")),
                     "riskLevel": intel.get("riskLevel", "MEDIUM")})
         ids.append(c.creatorId)
     if not rows:
@@ -176,6 +174,34 @@ def predict(req: PredictRequest):
         "modelVersion": m["pred"].version,
         "predictions": [{"creatorId": i} | p for i, p in zip(ids, preds)],
     }
+
+
+@app.post("/ml/evaluate-campaign", dependencies=[Depends(check_key)])
+def evaluate(req: EvaluateRequest):
+    """
+    Generate Performance Rating for each creator + Final Campaign Evaluation (UC-14).
+    Does not need trained models: it compares final metrics with the stored predictions.
+    """
+    out = []
+    for camp in req.campaigns:
+        rated = []
+        for r in camp.results:
+            predicted = {k: v.model_dump() for k, v in r.predicted.items()}
+            actual = r.actual.model_dump()
+            try:
+                rating = rate_creator(camp.objective, predicted, actual,
+                                      r.delivery.model_dump() if r.delivery else None)
+            except ValueError as e:
+                raise HTTPException(422, {"code": "NO_FINAL_METRICS",
+                                          "message": f"{r.creatorId}: {e}"})
+            rated.append({"creatorId": r.creatorId, "predicted": predicted, "actual": actual,
+                          "rating": rating})
+        out.append({
+            "campaignId": camp.campaignId,
+            "ratings": [{"creatorId": x["creatorId"]} | x["rating"] for x in rated],
+            "evaluation": evaluate_campaign(camp.objective, rated),
+        })
+    return {"ratingVersion": RATING_VERSION, "campaigns": out}
 
 
 @app.post("/ml/reload", dependencies=[Depends(check_key)])

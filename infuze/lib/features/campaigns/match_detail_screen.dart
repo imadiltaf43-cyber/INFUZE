@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
 import '../intelligence/creator_intelligence_screen.dart';
+import '../performance/performance_history_screen.dart';
 import 'campaign_models.dart';
 import 'campaign_repository.dart';
 import 'match_widgets.dart';
@@ -76,6 +77,16 @@ class MatchDetailScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             _Facts(match: m),
+            const SizedBox(height: AppSpacing.md),
+            SecondaryButton(
+              label: 'View Performance History',
+              icon: Icons.workspace_premium_outlined,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PerformanceHistoryScreen(creatorId: m.creatorId),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -94,7 +105,7 @@ class _Facts extends StatelessWidget {
     String pct(Object? v) => v == null ? '—' : '${((v as num) * 100).round()}%';
     final cost = f['estimatedCost'] as num?;
     final perCreator = f['budgetPerCreator'] as num?;
-    final ratio = f['pastPerformanceRatio'] as num?;
+    final pastScore = f['pastScore'] as num?;
     final rows = <(String, String)>[
       (
         'Estimated fee (deliverables)',
@@ -108,7 +119,7 @@ class _Facts extends StatelessWidget {
         'Past INFUZE campaigns',
         (f['pastCampaigns'] as num? ?? 0) == 0
             ? 'None yet'
-            : '${f['pastCampaigns']} · ${ratio == null ? '' : '${ratio.toStringAsFixed(2)}× predicted'}',
+            : '${f['pastCampaigns']}${pastScore == null ? '' : ' · rated ${pastScore.round()}/100'}',
       ),
     ];
     return AppCard(

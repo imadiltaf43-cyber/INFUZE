@@ -246,4 +246,31 @@ async function explainMatch(campaign, creator, match, prediction) {
   return { text: templateExplanation(campaign, creator, match, prediction), source: 'template' };
 }
 
-module.exports = { extractRequirements, extractRequirementsWithRules, explainMatch, templateExplanation, enabled };
+// ------------------------------------------------------------------------------------------
+// classifyNiche(): creator content → one catalog niche (nicheDetector.js has the fallback)
+// ------------------------------------------------------------------------------------------
+async function classifyNiche({ bio, captions = [], topics = [] }) {
+  const content = [
+    `Bio: ${(bio || '').slice(0, 400)}`,
+    topics.length ? `Platform topics: ${topics.join(', ')}` : '',
+    'Recent posts:',
+    ...captions.slice(0, 15).map((c) => `- ${String(c).replace(/\s+/g, ' ').slice(0, 160)}`),
+  ].filter(Boolean).join('\n');
+  const raw = await chat([
+    {
+      role: 'system',
+      content: `You classify a social media creator into exactly one niche from this list: ${catalog.niches.join(', ')}. `
+        + 'Base it only on the content given. Reply with JSON: {"niche": "<one of the list>", '
+        + '"confidence": <0-1>}. Use confidence below 0.4 if the content is too thin to tell.',
+    },
+    { role: 'user', content },
+  ], { json: true, maxTokens: 60 });
+  const r = JSON.parse(raw);
+  const confidence = Math.max(0, Math.min(1, Number(r.confidence) || 0));
+  return confidence < 0.4 ? null : { niche: r.niche, confidence: Math.round(confidence * 1000) / 1000 };
+}
+
+module.exports = {
+  extractRequirements, extractRequirementsWithRules, explainMatch, templateExplanation, enabled,
+  classifyNiche,
+};

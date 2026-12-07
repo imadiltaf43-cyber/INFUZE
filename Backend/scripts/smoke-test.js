@@ -5,6 +5,7 @@
 require('dotenv').config({ quiet: true });
 const assert = require('assert/strict');
 const pool = require('../src/db');
+const { analyzeCreator } = require('../src/services/intelligence');
 
 const API = `${process.env.API_URL || `http://localhost:${process.env.PORT || 3000}`}/api/v1`;
 let token = null;
@@ -29,15 +30,19 @@ async function call(method, path, body, expectStatus) {
 
 const step = (msg) => console.log(`✓ ${msg}`);
 
-/** UC-04: a new creator links Instagram, uploads analytics and gets intelligence. */
+/**
+ * UC-04: a new creator (no niche picked — it is detected from content when the platform API
+ * is configured) links Instagram. Retrieve Creator Data runs; without platform keys it falls
+ * back to Upload Creator Analytics, which then produces the intelligence.
+ */
 async function creatorFlow(email) {
   const handle = `smoke.creator.${Date.now()}`;
   const reg = await call('POST', '/auth/register', { email, password: 'smoke-test-password', role: 'creator' });
   token = reg.token;
   await call('PUT', '/profile/creator', {
-    displayName: 'Smoke Creator', niche: 'Beauty', location: 'Lahore', pricePerPost: 20000,
+    displayName: 'Smoke Creator', location: 'Lahore', pricePerPost: 20000,
   });
-  step('register creator + profile');
+  step('register creator + profile (niche optional)');
 
   const bad = await call('POST', '/creator/me/social-profiles',
     { platform: 'instagram', url: `tiktok.com/@${handle}` }, 400);
@@ -48,7 +53,13 @@ async function creatorFlow(email) {
     { platform: 'instagram', url: `https://www.instagram.com/${handle}/` }, 201);
   const profile = linked.profiles[0];
   assert.equal(profile.handle, handle);
-  assert.equal(profile.latest, null);
+  assert.ok(['ok', 'unavailable', 'error'].includes(linked.retrieval.status));
+  if (linked.retrieval.status !== 'ok') {
+    assert.equal(profile.latest, null);
+    assert.ok(linked.retrieval.message, 'fallback must tell the creator why');
+  }
+  step(`Retrieve Creator Data → ${linked.retrieval.status}`
+    + (linked.retrieval.message ? ` ("${linked.retrieval.message}")` : ''));
   await call('POST', '/creator/me/social-profiles',
     { platform: 'instagram', url: `instagram.com/${handle}2` }, 409);
   step('saveProfile() links Instagram (one per platform)');
@@ -140,12 +151,48 @@ async function main() {
     assert.equal(removed.shortlist.length, 0);
     step('shortlist add / survives re-run / remove');
 
+    // UC-14: final results → ratings vs prediction → campaign COMPLETED → creator history.
+    const [a, b] = [...rec.matches].sort((x, y) => y.prediction.conversions.low - x.prediction.conversions.low);
+    assert.ok(b.prediction.conversions.low >= 2, 'need a creator with a measurable conversion range');
+    const before = await call('GET', `/creator/${a.creatorId}/performance-history`);
+    const done = await call('POST', `/campaigns/${campaign.id}/results`, {
+      results: [
+        { creatorId: a.creatorId, reach: Math.round(a.prediction.reach.high * 1.2),
+          engagement: a.prediction.engagement.expected, clicks: a.prediction.clicks.expected,
+          conversions: Math.ceil(a.prediction.conversions.high * 1.3) + 1,
+          deliverablesDelivered: 5, daysLate: 0, payout: 95000 },
+        { creatorId: b.creatorId, reach: Math.floor(b.prediction.reach.low * 0.6),
+          conversions: Math.floor(b.prediction.conversions.low * 0.5),
+          deliverablesDelivered: 4, daysLate: 3 },
+      ],
+    });
+    assert.equal(done.campaign.status, 'COMPLETED');
+    const ra = done.ratings.find((r) => r.creatorId === a.creatorId);
+    const rb = done.ratings.find((r) => r.creatorId === b.creatorId);
+    assert.equal(ra.expectation, 'ABOVE');
+    assert.equal(rb.expectation, 'BELOW');
+    assert.ok(ra.overallScore > rb.overallScore, 'the over-performer must rate higher');
+    assert.equal(rb.partialData, true, 'missing metrics → Partial Data');
+    assert.ok(done.evaluation.summary.length > 20);
+    step(`campaign results → ${ra.classification} ${ra.overallScore} vs ${rb.classification} `
+      + `${rb.overallScore}; campaign ${done.evaluation.expectation}`);
+    console.log(`    "${ra.verdict}"`);
+    await call('POST', `/campaigns/${campaign.id}/results`, { results: [] }, 400);
+
+    const after = await call('GET', `/creator/${a.creatorId}/performance-history`);
+    assert.equal(after.stats.completedCampaigns, before.stats.completedCampaigns + 1);
+    assert.equal(after.longTerm.campaigns, before.stats.completedCampaigns + 1);
+    assert.equal(after.ratings.find((r) => r.campaignId === campaign.id)?.overallScore, ra.overallScore);
+    step(`creator history updated: ${before.longTerm?.score ?? '—'} → ${after.longTerm.score} `
+      + `over ${after.longTerm.campaigns} campaigns`);
+
     const intel = await call('GET', `/creator/${top.creatorId}/intelligence`);
     assert.ok(intel.intelligence.overallScore >= 0);
     step(`creator intelligence profile (${intel.intelligence.segment}, risk ${intel.intelligence.riskLevel})`);
 
     const dash = await call('GET', '/business/dashboard');
     assert.equal(dash.total, 1);
+    assert.equal((await call('GET', `/campaigns/${campaign.id}/evaluation`)).ratings.length, 2);
     step('business dashboard');
 
     // The creator who uploaded analytics is matchable like any seeded creator.
@@ -162,7 +209,17 @@ async function main() {
 
     console.log('\nAll checks passed.');
   } finally {
+    // Deleting the test business removes its campaign's ratings, so the rated creators'
+    // long-term scores are recalculated afterwards.
+    const rated = (await pool.query(
+      `select distinct r.creator_id from performance_ratings r
+         join campaigns c on c.id = r.campaign_id
+         join business_profiles b on b.id = c.business_id
+         join users u on u.id = b.user_id where u.email = $1`, [email])).rows;
     await pool.query('delete from users where email = any($1)', [[email, creatorEmail]]);
+    for (const { creator_id: id } of rated) {
+      await analyzeCreator(id).catch((e) => console.warn(`  could not re-analyse ${id}: ${e.message}`));
+    }
     await pool.end();
   }
 }

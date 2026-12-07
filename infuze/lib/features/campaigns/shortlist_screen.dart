@@ -6,12 +6,14 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
+import '../performance/record_results_screen.dart';
 import 'campaign_models.dart';
 import 'campaign_repository.dart';
 import 'match_detail_screen.dart';
 
 /// Campaign Shortlist — built from docs/ui/09_campaign_shortlist.
-/// Compare and Optimize Shortlist (Module 4/5) are out of scope.
+/// Compare and Optimize Shortlist (Module 4/5) are out of scope. When the campaign is over,
+/// "Record Final Results" rates the shortlisted creators (Module 7, UC-14).
 class ShortlistScreen extends ConsumerWidget {
   const ShortlistScreen({super.key, required this.campaignId});
 
@@ -40,6 +42,7 @@ class ShortlistScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final value = ref.watch(shortlistProvider(campaignId));
+    final campaign = ref.watch(recommendationsProvider(campaignId)).value?.campaign;
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -99,6 +102,34 @@ class ShortlistScreen extends ConsumerWidget {
                         'Next: multi-creator optimisation will pick the best combination '
                         'from this shortlist within your budget.',
                   ),
+                  if (campaign != null && campaign.status != 'COMPLETED') ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    SecondaryButton(
+                      label: 'Record Final Results',
+                      icon: Icons.fact_check_outlined,
+                      onPressed: list.any((e) => e.prediction != null)
+                          ? () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => RecordResultsScreen(
+                                  campaign: campaign,
+                                  creators: list
+                                      .where((e) => e.prediction != null)
+                                      .toList(),
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Campaign finished? Enter each creator’s final numbers to rate them '
+                      'against the AI prediction.',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.labelSm.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ],
               ),
       ),

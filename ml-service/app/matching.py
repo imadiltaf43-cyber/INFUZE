@@ -118,7 +118,9 @@ def components(campaign: dict, creator: dict, platform: dict, history: dict | No
     reliability = ((float(intel.get("audienceQuality", 50)) + float(intel.get("reachReliability", 50))
                     + float(intel.get("growthStability", 50))) / 300) * RISK_FACTOR.get(risk, .75)
 
-    if history and history.get("campaigns", 0) > 0:
+    if history and history.get("campaigns", 0) > 0 and history.get("score") is not None:
+        past = float(history["score"]) / 100  # long-term post-campaign rating (Module 7)
+    elif history and history.get("campaigns", 0) > 0 and history.get("performanceRatio"):
         ratio = max(float(history["performanceRatio"]), 1e-3)
         past = min(1.0, max(0.0, .5 + .5 * math.log2(ratio)))
     else:
@@ -141,6 +143,7 @@ def components(campaign: dict, creator: dict, platform: dict, history: dict | No
             "riskLevel": risk,
             "pastCampaigns": (history or {}).get("campaigns", 0),
             "pastPerformanceRatio": (history or {}).get("performanceRatio"),
+            "pastScore": (history or {}).get("score"),
         },
     }
 

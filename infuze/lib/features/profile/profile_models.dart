@@ -39,6 +39,7 @@ class CreatorProfile {
     required this.email,
     this.displayName,
     this.niche,
+    this.nicheSource,
     this.location,
     this.bio,
     this.pricePerPost,
@@ -50,6 +51,7 @@ class CreatorProfile {
   final String email;
   final String? displayName;
   final String? niche;
+  final String? nicheSource; // manual | detected (from linked social profiles)
   final String? location;
   final String? bio;
   final double? pricePerPost;
@@ -66,6 +68,7 @@ class CreatorProfile {
     email: j['email'] as String,
     displayName: j['displayName'] as String?,
     niche: j['niche'] as String?,
+    nicheSource: j['nicheSource'] as String?,
     location: j['location'] as String?,
     bio: j['bio'] as String?,
     pricePerPost: (j['pricePerPost'] as num?)?.toDouble(),

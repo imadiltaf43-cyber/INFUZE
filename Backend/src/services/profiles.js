@@ -19,11 +19,13 @@ const toCreator = (r) => ({
   email: r.email,
   displayName: r.display_name,
   niche: r.niche,
+  nicheSource: r.niche_source, // 'manual' (picked by the creator) or 'detected' from content
   location: r.location,
   bio: r.bio,
   pricePerPost: r.price_per_post === null ? null : Number(r.price_per_post),
   memberSince: r.created_at,
-  profileComplete: Boolean(r.display_name && r.niche && r.location),
+  // The niche is detected from the linked social profiles, so it is not required here.
+  profileComplete: Boolean(r.display_name && r.location),
 });
 
 /**
@@ -97,18 +99,26 @@ async function updateBusinessProfile(userId, d) {
   return getBusinessProfile(userId);
 }
 
-/** updateProfile() for a creator; also keeps users.full_name in sync. */
+/**
+ * updateProfile() for a creator; also keeps users.full_name in sync.
+ * A niche the creator picks is kept as 'manual' (refreshes will not overwrite it);
+ * leaving it empty keeps the current (detected) niche.
+ */
 async function updateCreatorProfile(userId, d) {
-  await getCreatorProfile(userId);
+  const current = await getCreatorProfile(userId);
+  const nicheChanged = d.niche && d.niche !== current.niche;
   const client = await pool.connect();
   try {
     await client.query('begin');
     await client.query(
       `update creator_profiles
-          set display_name = $2, niche = $3, location = $4, bio = $5, price_per_post = $6,
+          set display_name = $2, niche = coalesce($3, niche), location = $4, bio = $5,
+              price_per_post = $6,
+              niche_source = case when $7 then 'manual' else niche_source end,
               updated_at = now()
         where user_id = $1`,
-      [userId, d.displayName, d.niche, d.location, d.bio ?? null, d.pricePerPost ?? null]
+      [userId, d.displayName, d.niche ?? null, d.location, d.bio ?? null, d.pricePerPost ?? null,
+        Boolean(nicheChanged)]
     );
     await client.query('update users set full_name = $2 where id = $1', [userId, d.displayName]);
     await client.query('commit');

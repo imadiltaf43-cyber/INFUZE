@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-12-05T18:41:59+00:00",
+  "ratings": 1437,
+  "creators_rated": 309,
+  "classification_share": {
+    "Excellent": 0.262,
+    "Good": 0.443,
+    "Average": 0.275,
+    "Poor": 0.021
+  },
+  "expectation_share": {
+    "ABOVE": 0.15,
+    "ON": 0.781,
+    "BELOW": 0.069
+  },
+  "long_term_score": {
+    "genuine_median": 74.2,
+    "fake_median": 67.3,
+    "genuine_count": 293,
+    "fake_count": 16
+  }
+}

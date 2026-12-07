@@ -301,6 +301,7 @@ class ShortlistEntry {
     this.rank,
     this.riskLevel,
     this.segment,
+    this.prediction,
   });
 
   final String creatorId;
@@ -313,6 +314,7 @@ class ShortlistEntry {
   final int? rank;
   final String? riskLevel;
   final String? segment;
+  final Prediction? prediction;
 
   factory ShortlistEntry.fromJson(Map<String, dynamic> j) => ShortlistEntry(
     creatorId: j['creatorId'] as String,
@@ -325,6 +327,9 @@ class ShortlistEntry {
     rank: (j['rank'] as num?)?.toInt(),
     riskLevel: j['riskLevel'] as String?,
     segment: j['segment'] as String?,
+    prediction: j['prediction'] == null
+        ? null
+        : Prediction.fromJson(j['prediction'] as Map<String, dynamic>),
   );
 }
 

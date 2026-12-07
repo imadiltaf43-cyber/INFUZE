@@ -32,4 +32,5 @@ module.exports = {
   analyzeCreator: (payload) => call('/ml/analyze-creator', payload),
   match: (payload) => call('/ml/match', payload),
   predict: (payload) => call('/ml/predict', payload),
+  evaluateCampaign: (payload) => call('/ml/evaluate-campaign', payload, 120_000),
 };

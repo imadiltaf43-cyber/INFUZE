@@ -35,21 +35,35 @@ the ML service, OpenAI and social APIs.
 - Authentication: register with role selection, login, Google sign-in. No email verification.
   Password reset is NOT built yet (needs an email service); "Recover access" shows "coming soon".
 - Design system is in `infuze/lib/core/theme/` and shared widgets in `infuze/lib/shared/widgets/`.
-- Built for the 7th-semester use case: migrations 001–004; profiles (GET/PUT /profile/business|creator);
+- Built for the 7th-semester use case: migrations 001–005; profiles (GET/PUT /profile/business|creator);
   role-based homes; generated demo data (db/seed.py); ml-service (analyze-creator, match, predict);
   Creator Intelligence screen; Create Campaign (+ AI auto-fill); AI Recommendations, Match Detail, Shortlist.
-- UC-04 Link Social Profile: creators link Instagram/TikTok/YouTube URLs (validateUrl + saveProfile) and,
-  since platform APIs are not approved, upload their own analytics (followers, monthly reach,
-  engagement %, posts) → a `manual` metrics snapshot → Creator Intelligence re-runs automatically.
-  Under 4 weekly snapshots the ML uses population medians for growth/consistency (`limitedHistory`).
-- `npm run smoke` (Backend) checks the whole flow end to end, including UC-04.
+- UC-04 Link Social Profile: the creator only pastes a profile link (validateUrl + saveProfile). The API then
+  fetches the data itself (`socialPlatformApi.js`): YouTube Data API v3 (YOUTUBE_API_KEY) and Instagram
+  Graph API Business Discovery (IG_ACCESS_TOKEN + IG_BUSINESS_ACCOUNT_ID; Business/Creator accounts only).
+  It stores profile + recent posts (`creator_posts`), writes an `api` metrics snapshot (followers,
+  30-day likes/reach/engagement, posts), auto-detects the niche (`nicheDetector.js`: OpenAI, else keywords)
+  and re-runs Creator Intelligence. API profiles refresh in the background after 7 days.
+  TikTok (no approved API), private/personal accounts or missing keys → upload analytics fallback
+  (`manual` snapshot). Under 4 weekly snapshots the ML uses population medians (`limitedHistory`).
+  Niche is optional in the creator profile; a niche the creator picks is `manual` and never overwritten
+  by a background refresh.
+- Module 7 rating (UC-14), built early at the user's request: the business records final results
+  (POST /campaigns/:id/results) → ML `/ml/evaluate-campaign` rates each creator against its prediction
+  (`ml-service/app/rating.py`) → `performance_ratings`, campaign COMPLETED with an evaluation → each
+  creator's long-term score (recency-weighted) updates in Creator Intelligence and is used by matching.
+  Seeded past campaigns are rated too (analyze-all). Screens: Record Results, Campaign Report,
+  Performance History (creator home + match detail). Live monitoring is still not built.
+- `npm run smoke` (Backend) checks the whole flow end to end, including UC-04 and UC-14;
+  `npm run test:platform` checks the YouTube/Instagram parsing and niche detection offline.
 - OpenAI is optional: without OPENAI_API_KEY, auto-fill uses keyword rules and explanations use templates.
 - Shared value lists (niches, cities, objectives, …) live in `db/catalog.json` (API, seed and ML read it).
 
 ## Current goal: 7th-semester evaluation (30% only)
 Build ONLY the "Get AI Creator Recommendations" use case:
 profiles → seeded creators → creator intelligence → create campaign → match + predict + explain → shortlist.
-Do NOT build notifications, optimization, marketplace, proposals, workspace, live monitoring or ratings yet.
+plus (added by the user) automatic social data retrieval, niche detection and post-campaign ratings.
+Do NOT build notifications, optimization, marketplace, proposals, workspace or live monitoring yet.
 Bottom-nav tabs and screen buttons that lead to those features show a "coming soon" placeholder.
 
 ## Database (23 tables, from the SRDS ERD)
@@ -93,7 +107,8 @@ Campaign status values: DRAFT, ACTIVE, LIVE, COMPLETED.
 - Demo data → models → intelligence (run in order; repeat all three after any re-seed):
   1. `ml-service\.venv\Scripts\python db\seed.py` (from repo root)
   2. `cd ml-service && .venv\Scripts\python -m app.train` (evaluation → `ml-service/notebooks/`)
-  3. `cd Backend && npm run analyze-all` (needs the ML service running)
+  3. `cd Backend && npm run analyze-all` (needs the ML service running; rates the seeded past campaigns,
+     then analyses every creator. `-- --skip-ratings` only re-analyses)
 - Backend: `cd Backend && npm install && npm run dev`
 - App: `cd infuze && flutter pub get && flutter run` (emulator uses http://10.0.2.2:3000; override with
   `--dart-define=API_BASE_URL=...`). Tests: `flutter test`.

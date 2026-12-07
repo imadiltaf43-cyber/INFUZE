@@ -32,7 +32,7 @@ class ProfileRepository {
 
   Future<CreatorProfile> updateCreator({
     required String displayName,
-    required String niche,
+    String? niche, // null keeps the niche detected from linked profiles
     required String location,
     String? bio,
     double? pricePerPost,

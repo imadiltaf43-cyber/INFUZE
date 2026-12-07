@@ -1,7 +1,11 @@
 """
 Trains every model from the generated dataset in ml-service/data/ and writes:
-  models/intelligence.joblib, models/prediction.joblib, models/history.json
-  notebooks/intelligence_evaluation.{md,json}, notebooks/prediction_evaluation.{md,json}
+  models/intelligence.joblib, models/prediction.joblib
+  data/past_predictions.csv   out-of-fold predictions for every past campaign result (what the
+                              model would have predicted before that campaign); the Node script
+                              `npm run analyze-all` turns them into performance ratings
+  notebooks/intelligence_evaluation.{md,json}, notebooks/prediction_evaluation.{md,json},
+  notebooks/rating_evaluation.{md,json}
 
 Run from ml-service/:   .venv/Scripts/python -m app.train
 """
@@ -25,6 +29,7 @@ from .features import creator_features, recent_summary, snapshots_from_dicts
 from .intelligence import IntelligenceModel
 from .matching import components
 from .prediction import TARGETS, PredictionModel, feature_row, to_matrix
+from .rating import long_term, rate_creator
 
 TARGET_COLUMN = {"reach": "reach", "engagement": "engagements", "clicks": "clicks",
                  "conversions": "conversions"}
@@ -295,17 +300,20 @@ def train_prediction(campaigns, by_creator, creators, intel_results):
         "reach_MAE": round(float(mean_absolute_error(Y["reach"][te], base_reach[te])), 1),
     }
 
-    # 2) Final calibrated model on all data; its out-of-fold predictions give each creator's
-    #    history ratio (actual engagement vs. what the model expected, on unseen campaigns).
+    # 2) Final calibrated model on all data. Its out-of-fold predictions are what the model
+    #    would have predicted for each past result without having seen that campaign; they
+    #    become the "predicted" side of the seeded performance ratings.
     final, oof = fit_calibrated(X, Y, groups)
-    oof_eng = np.expm1(oof["engagement"][:, 1])
-    per_creator = defaultdict(list)
-    for cid, actual, pred in zip(creator_ids, Y["engagement"], oof_eng):
-        per_creator[cid].append((actual + 1) / (pred + 1))
-    history = {
-        cid: {"campaigns": len(v), "performanceRatio": round(float(np.exp(np.mean(np.log(v)))), 3)}
-        for cid, v in per_creator.items()
-    }
+    past_predictions = []
+    for i, (cid, camp_id) in enumerate(zip(creator_ids, groups)):
+        row = {"campaign_id": camp_id, "creator_id": cid}
+        for t in TARGETS:
+            # Fold models are uncalibrated: widen like the live model does at predict time.
+            q = oof[t][i] + np.array([-final.widen[t], 0.0, final.widen[t]])
+            lo, mid, hi = np.maximum(np.expm1(q), 0)
+            row |= {f"{t}_low": int(round(lo)), f"{t}_expected": int(round(mid)),
+                    f"{t}_high": int(round(hi))}
+        past_predictions.append(row)
 
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -319,9 +327,9 @@ def train_prediction(campaigns, by_creator, creators, intel_results):
         "holdout_coverage_before_calibration": raw_coverage,
         "calibration_margin_log": {t: round(v, 3) for t, v in final.widen.items()},
         "naive_baseline_holdout": baseline,
-        "creators_with_history": len(history),
+        "creators_with_history": len(set(creator_ids)),
     }
-    return final, history, report
+    return final, past_predictions, report
 
 
 def prediction_markdown(r: dict) -> str:
@@ -358,6 +366,76 @@ def prediction_markdown(r: dict) -> str:
     ])
 
 
+# ------------------------------------------------------------------------ ratings
+def rating_report(campaigns, past_predictions, creators) -> dict:
+    """
+    Sanity check of the performance rating on the seeded history: rates every past result
+    with its out-of-fold prediction and compares genuine creators with the planted fakes
+    (fakes convert at half the rate and deliver less reliably, so they should rate lower).
+    """
+    pred = {(p["campaign_id"], p["creator_id"]): p for p in past_predictions}
+    by_creator = defaultdict(list)
+    classes = defaultdict(int)
+    expectations = defaultdict(int)
+    for r in campaigns:
+        p = pred[(r["campaign_id"], r["creator_id"])]
+        predicted = {t: {"low": p[f"{t}_low"], "expected": p[f"{t}_expected"],
+                         "high": p[f"{t}_high"]} for t in TARGETS}
+        actual = {t: float(r[TARGET_COLUMN[t]]) for t in TARGETS}
+        rating = rate_creator(r["objective"], predicted, actual, {
+            "planned": int(r["deliverables_planned"]),
+            "delivered": int(r["deliverables_delivered"]),
+            "daysLate": int(r["days_late"])})
+        classes[rating["classification"]] += 1
+        expectations[rating["expectation"]] += 1
+        by_creator[r["creator_id"]].append({"overallScore": rating["overallScore"],
+                                            "performanceRatio": rating["performanceRatio"],
+                                            "endedOn": r["ended_on"]})
+    lt = {cid: long_term(v) for cid, v in by_creator.items()}
+    fake = [lt[c]["score"] for c in lt if creators[c]["is_fake"] == "1"]
+    real = [lt[c]["score"] for c in lt if creators[c]["is_fake"] != "1"]
+    n = sum(classes.values())
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "ratings": n,
+        "creators_rated": len(lt),
+        "classification_share": {k: round(classes[k] / n, 3)
+                                 for k in ("Excellent", "Good", "Average", "Poor")},
+        "expectation_share": {k: round(expectations[k] / n, 3) for k in ("ABOVE", "ON", "BELOW")},
+        "long_term_score": {
+            "genuine_median": round(float(np.median(real)), 1) if real else None,
+            "fake_median": round(float(np.median(fake)), 1) if fake else None,
+            "genuine_count": len(real), "fake_count": len(fake),
+        },
+    }
+
+
+def rating_markdown(r: dict) -> str:
+    lt = r["long_term_score"]
+    return "\n".join([
+        "# Post-campaign performance rating — sanity check",
+        "",
+        f"Generated {r['generated_at']}. {r['ratings']} past creator results rated, "
+        f"{r['creators_rated']} creators with a long-term score.",
+        "",
+        "Each result is compared with the model's out-of-fold prediction (made without seeing "
+        "that campaign) plus the delivery record. Formula: see ml-service/app/rating.py.",
+        "",
+        "| Classification | Share |", "|---|---|",
+        *[f"| {k} | {v:.1%} |" for k, v in r["classification_share"].items()],
+        "",
+        "| Versus prediction | Share |", "|---|---|",
+        *[f"| {k} | {v:.1%} |" for k, v in r["expectation_share"].items()],
+        "",
+        "Because the 10–90% ranges are calibrated, about 80% of results should be ON and "
+        "about 10% each ABOVE / BELOW.",
+        "",
+        f"Median long-term score: genuine creators {lt['genuine_median']} "
+        f"(n={lt['genuine_count']}), planted fakes {lt['fake_median']} (n={lt['fake_count']}).",
+        "",
+    ])
+
+
 def main() -> None:
     MODELS_DIR.mkdir(exist_ok=True)
     NOTEBOOKS_DIR.mkdir(exist_ok=True)
@@ -375,15 +453,26 @@ def main() -> None:
           f"anomaly ROC-AUC={ad['roc_auc_isolation_forest_score']}, "
           f"HIGH-risk F1={ad['methods']['Combined risk level = HIGH']['f1']}")
 
-    pred, history, pred_report = train_prediction(campaigns, by_creator, creators, intel_results)
+    pred, past_predictions, pred_report = train_prediction(campaigns, by_creator, creators,
+                                                           intel_results)
     joblib.dump(pred, MODELS_DIR / "prediction.joblib")
-    (MODELS_DIR / "history.json").write_text(json.dumps(history))
+    with open(DATA_DIR / "past_predictions.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(past_predictions[0]))
+        w.writeheader()
+        w.writerows(past_predictions)
+    (MODELS_DIR / "history.json").unlink(missing_ok=True)  # replaced by performance_ratings
     (NOTEBOOKS_DIR / "prediction_evaluation.json").write_text(json.dumps(pred_report, indent=2))
     (NOTEBOOKS_DIR / "prediction_evaluation.md").write_text(prediction_markdown(pred_report),
                                                             encoding="utf-8")
     for t, m in pred_report["holdout_metrics"].items():
         print(f"Prediction {t:<12} MAE={m['MAE']:>12,.1f}  R2={m['R2']:.3f}  "
               f"R2(log)={m['R2_log']:.3f}  coverage={m['coverage_10_90']}")
+    rr = rating_report(campaigns, past_predictions, creators)
+    (NOTEBOOKS_DIR / "rating_evaluation.json").write_text(json.dumps(rr, indent=2))
+    (NOTEBOOKS_DIR / "rating_evaluation.md").write_text(rating_markdown(rr), encoding="utf-8")
+    print(f"Ratings: {rr['classification_share']}  versus prediction: {rr['expectation_share']}  "
+          f"long-term median genuine={rr['long_term_score']['genuine_median']} "
+          f"fake={rr['long_term_score']['fake_median']}")
     print("Models saved to ml-service/models/, reports to ml-service/notebooks/")
 
 

@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
+import '../performance/campaign_report_screen.dart';
 import 'campaign_models.dart';
 import 'campaign_repository.dart';
 import 'create_campaign_screen.dart';
@@ -14,10 +15,13 @@ void openCreateCampaign(BuildContext context) =>
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const CreateCampaignScreen()));
 
+/// Completed campaigns open their report; others open AI recommendations.
 void openRecommendations(BuildContext context, Campaign c) =>
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => RecommendationsScreen(campaignId: c.id),
+        builder: (_) => c.status == 'COMPLETED'
+            ? CampaignReportScreen(campaignId: c.id)
+            : RecommendationsScreen(campaignId: c.id),
       ),
     );
 
@@ -84,7 +88,9 @@ class CampaignCard extends StatelessWidget {
       'COMPLETED' => const StatusPill.positive(label: 'Completed'),
       _ => const StatusPill.neutral(label: 'Draft'),
     };
-    final progress = c.matchCount == 0
+    final progress = c.status == 'COMPLETED'
+        ? 'View report'
+        : c.matchCount == 0
         ? 'Get AI recommendations'
         : c.shortlistCount > 0
         ? '${c.shortlistCount} shortlisted'

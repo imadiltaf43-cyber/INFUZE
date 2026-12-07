@@ -1,6 +1,6 @@
 # Creator Intelligence — evaluation
 
-Generated 2026-12-05T17:19:30+00:00 · model `intel-1.0` · 320 creators, 16 planted fakes.
+Generated 2026-12-05T18:38:18+00:00 · model `intel-1.0` · 320 creators, 16 planted fakes.
 
 ## Segmentation (K-Means)
 
@@ -9,12 +9,12 @@ K-Means on standardised [log followers, 6-month growth, engagement vs the expect
 | k | silhouette |
 |---|---|
 | 2 | 0.3691 |
-| 3 | 0.2976 |
+| 3 | 0.2965 |
 | 4 | 0.3277 |
-| 5 | 0.3167 |
-| 6 | 0.3082 |
-| 7 | 0.3081 |
-| 8 | 0.3071 |
+| 5 | 0.3176 |
+| 6 | 0.3028 |
+| 7 | 0.3053 |
+| 8 | 0.3058 |
 
 Chosen **k = 4** (best silhouette in 3–6, 0.3277).
 

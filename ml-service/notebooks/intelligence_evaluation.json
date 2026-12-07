@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T17:19:30+00:00",
+  "generated_at": "2026-12-05T18:38:18+00:00",
   "model_version": "intel-1.0",
   "creators": 320,
   "planted_fakes": 16,
@@ -7,12 +7,12 @@
     "algorithm": "K-Means on standardised [log followers, 6-month growth, engagement vs the expected level for the account size], fitted on creators not flagged HIGH risk (302 of 320)",
     "silhouette_by_k": {
       "2": 0.3691,
-      "3": 0.2976,
+      "3": 0.2965,
       "4": 0.3277,
-      "5": 0.3167,
-      "6": 0.3082,
-      "7": 0.3081,
-      "8": 0.3071
+      "5": 0.3176,
+      "6": 0.3028,
+      "7": 0.3053,
+      "8": 0.3058
     },
     "chosen_k": 4,
     "chosen_silhouette": 0.3277,

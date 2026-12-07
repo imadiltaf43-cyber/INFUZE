@@ -32,7 +32,8 @@ const businessSchema = z.object({
 
 const creatorSchema = z.object({
   displayName: z.string().trim().min(2, 'Display name must be at least 2 characters').max(60),
-  niche: z.enum(NICHES, { message: 'Choose a niche from the list' }),
+  // Optional: detected automatically from the creator's linked social profiles.
+  niche: z.enum(NICHES, { message: 'Choose a niche from the list' }).optional().nullable(),
   location: z.enum(CITIES, { message: 'Choose a city from the list' }),
   bio: optionalText(300),
   pricePerPost: z

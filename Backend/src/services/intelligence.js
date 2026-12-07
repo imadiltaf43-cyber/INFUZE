@@ -21,8 +21,17 @@ async function loadMetricsPayload(creatorId) {
       group by sp.id`,
     [creatorId]
   );
+  // Post-campaign ratings → long-term creator intelligence (Module 7 historical learning).
+  const ratings = (await pool.query(
+    'select overall_score, performance_ratio, ended_on from performance_ratings where creator_id = $1',
+    [creatorId])).rows;
   return {
     creatorId,
+    ratings: ratings.map((r) => ({
+      overallScore: Number(r.overall_score),
+      performanceRatio: Number(r.performance_ratio),
+      endedOn: r.ended_on,
+    })),
     profiles: rows.map((r) => ({
       platform: r.platform,
       audience: r.audience,
@@ -46,6 +55,7 @@ const toIntelligence = (r) =>
     engagementPercentile: r.features?.engagementPercentile ?? null,
     historyScore: r.features?.history?.score ?? null,
     pastCampaigns: r.features?.history?.campaigns ?? 0,
+    longTerm: r.features?.history ?? null, // { campaigns, score, classification, trend, ... }
     confidence: r.features?.confidence ?? null,
     limitedHistory: r.features?.limitedHistory ?? false,
     weeksOfData: r.features?.weeks_of_data ?? null,

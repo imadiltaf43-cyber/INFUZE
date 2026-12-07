@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/format.dart';
+import '../../core/labels.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
 import '../intelligence/creator_intelligence_screen.dart';
-import '../social/connect_socials_screen.dart';
 import '../intelligence/intelligence_repository.dart';
+import '../performance/performance_history_screen.dart';
+import '../performance/performance_repository.dart';
 import '../profile/profile_repository.dart';
 import '../profile/profile_screen.dart';
+import '../social/connect_socials_screen.dart';
+import '../social/social_repository.dart';
 
 /// Creator Home — built from docs/ui/creator_home_zainab.
-/// Proposals and deliverables are out of scope for now, so their sections
-/// show zero counts instead of mock data.
+/// Shows the creator's AI audit, the analytics fetched from their linked profiles (UC-04)
+/// and their data-driven performance rating (Module 7). Proposals and deliverables are out
+/// of scope for now, so their sections show zero counts instead of mock data.
 class CreatorHomeScreen extends ConsumerWidget {
   const CreatorHomeScreen({super.key});
 
@@ -22,7 +28,12 @@ class CreatorHomeScreen extends ConsumerWidget {
       value: profile,
       onRetry: () => ref.invalidate(creatorProfileProvider),
       data: (p) => RefreshIndicator(
-        onRefresh: () async => ref.invalidate(creatorProfileProvider),
+        onRefresh: () async {
+          ref.invalidate(creatorProfileProvider);
+          ref.invalidate(socialProfilesProvider);
+          ref.invalidate(intelligenceProfileProvider('me'));
+          ref.invalidate(performanceHistoryProvider('me'));
+        },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.marginMobile,
@@ -63,9 +74,11 @@ class CreatorHomeScreen extends ConsumerWidget {
             ],
             const _MyIntelligenceCard(),
             const SizedBox(height: AppSpacing.md),
+            const _PerformanceRatingCard(),
+            const SizedBox(height: AppSpacing.md),
             const _CountsRow(),
             const SizedBox(height: AppSpacing.xl),
-            const _BoostDiscoveryCard(),
+            const _MyAnalyticsSection(),
           ],
         ),
       ),
@@ -331,6 +344,184 @@ class _BoostDiscoveryCard extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// "My Analytics": what INFUZE fetched (or the creator uploaded) for each linked profile.
+/// With nothing linked yet, the design's "Boost Your Brand Discovery" card is shown.
+class _MyAnalyticsSection extends ConsumerWidget {
+  const _MyAnalyticsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profiles = ref.watch(socialProfilesProvider).value ?? const [];
+    final withData = profiles.where((p) => p.hasData).toList();
+    if (withData.isEmpty) return const _BoostDiscoveryCard();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(
+          title: 'My Analytics',
+          actionLabel: 'Manage',
+          onAction: () => openConnectSocials(context),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        for (final p in withData) ...[
+          _ProfileAnalyticsCard(profile: p),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (withData.length < 3) ...[
+          const SizedBox(height: AppSpacing.sm),
+          const _BoostDiscoveryCard(),
+        ],
+      ],
+    );
+  }
+}
+
+class _ProfileAnalyticsCard extends StatelessWidget {
+  const _ProfileAnalyticsCard({required this.profile});
+  final SocialProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = profile;
+    final st = p.stats;
+    final m = p.latest!;
+    final er = st?.engagementRate ?? m.engagementRate;
+    final tiles = <(String, String)>[
+      (
+        Fmt.compact(st?.followers ?? m.followers),
+        p.platform == 'youtube' ? 'Subscribers' : 'Followers',
+      ),
+      if (st != null && !st.likesHidden)
+        (Fmt.compact(st.likesLast30Days), 'Likes · 30 days'),
+      if (er != null) ('${(er * 100).toStringAsFixed(1)}%', 'Engagement'),
+      if (st?.totalPosts != null)
+        (Fmt.compact(st!.totalPosts!), p.platform == 'youtube' ? 'Videos' : 'Total posts')
+      else if (m.postsPerWeek != null)
+        ('${(m.postsPerWeek! * 4.345).round()}', 'Posts / month'),
+    ];
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Labels.platformIcon(p.platform), size: 18, color: AppColors.secondary),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  '@${p.handle}',
+                  style: AppTextStyles.headlineSm,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (p.detectedNiche != null)
+                StatusPill.info(label: p.detectedNiche!, icon: Icons.auto_awesome),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              for (final (value, label) in tiles)
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(value, style: AppTextStyles.headlineMd),
+                      ),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.labelSm.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            [
+              p.isAutoSynced
+                  ? 'Fetched from ${Labels.platform(p.platform)}'
+                  : 'Creator-provided data',
+              if (p.lastSynced != null) 'updated ${Fmt.dayMonth(p.lastSynced!.toLocal())}',
+              if (st?.reachEstimated ?? false) 'reach estimated',
+            ].join(' · '),
+            style: AppTextStyles.labelSm.copyWith(color: AppColors.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Long-term performance rating from completed campaigns (Module 7, SFR-038).
+class _PerformanceRatingCard extends ConsumerWidget {
+  const _PerformanceRatingCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final h = ref.watch(performanceHistoryProvider('me')).value;
+    final lt = h?.longTerm;
+    void open() => Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const PerformanceHistoryScreen(creatorId: 'me'),
+      ),
+    );
+    return AppCard(
+      onTap: open,
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceContainerLow,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.workspace_premium_outlined, color: AppColors.secondary),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'PERFORMANCE RATING',
+                  style: AppTextStyles.labelCaps.copyWith(color: AppColors.secondary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  lt == null
+                      ? 'Your rating appears after your first completed campaign.'
+                      : '${lt.classification} · ${lt.campaigns} completed campaign'
+                            '${lt.campaigns == 1 ? '' : 's'}',
+                  style: AppTextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          if (lt != null) ...[
+            Text('${lt.score.round()}', style: AppTextStyles.headlineLg),
+            Text(
+              '/100',
+              style: AppTextStyles.labelSm.copyWith(color: AppColors.onSurfaceVariant),
+            ),
+          ],
+          const Icon(Icons.chevron_right, color: AppColors.onSurfaceVariant),
         ],
       ),
     );

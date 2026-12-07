@@ -25,9 +25,24 @@ class ProfileIn(BaseModel):
     metrics: list[MetricIn]
 
 
+class PastRatingIn(BaseModel):
+    """One stored performance rating (Node sends the creator's rating history)."""
+    overallScore: float = Field(ge=0, le=100)
+    performanceRatio: float = Field(gt=0)
+    endedOn: str
+
+
 class AnalyzeRequest(BaseModel):
     creatorId: str
     profiles: list[ProfileIn] = Field(min_length=1)
+    ratings: list[PastRatingIn] = Field(default_factory=list)
+
+
+class HistoryIn(BaseModel):
+    """Long-term creator history (from creator_intelligence.features.history)."""
+    campaigns: int = 0
+    score: float | None = None
+    performanceRatio: float | None = None
 
 
 class IntelligenceIn(BaseModel):
@@ -56,6 +71,7 @@ class CreatorIn(BaseModel):
     pricePerPost: float | None = None
     weeksOfData: int = 26
     intelligence: IntelligenceIn = Field(default_factory=IntelligenceIn)
+    history: HistoryIn | None = None
     platforms: list[PlatformIn] = Field(min_length=1)
 
 
@@ -89,3 +105,40 @@ class MatchRequest(BaseModel):
 class PredictRequest(BaseModel):
     campaign: CampaignIn
     creators: list[CreatorIn] = Field(max_length=100)
+
+
+class RangeIn(BaseModel):
+    low: float = Field(ge=0)
+    expected: float = Field(ge=0)
+    high: float = Field(ge=0)
+
+
+class ActualIn(BaseModel):
+    reach: float | None = Field(default=None, ge=0)
+    engagement: float | None = Field(default=None, ge=0)
+    clicks: float | None = Field(default=None, ge=0)
+    conversions: float | None = Field(default=None, ge=0)
+
+
+class DeliveryIn(BaseModel):
+    planned: int | None = Field(default=None, ge=0)
+    delivered: int | None = Field(default=None, ge=0)
+    daysLate: int | None = Field(default=None, ge=0)
+
+
+class ResultIn(BaseModel):
+    creatorId: str
+    predicted: dict[str, RangeIn]
+    actual: ActualIn
+    delivery: DeliveryIn | None = None
+
+
+class CampaignResultsIn(BaseModel):
+    campaignId: str
+    objective: str
+    results: list[ResultIn] = Field(min_length=1)
+
+
+class EvaluateRequest(BaseModel):
+    """One or more completed campaigns (batch, so the seeded history is one call per page)."""
+    campaigns: list[CampaignResultsIn] = Field(min_length=1, max_length=500)

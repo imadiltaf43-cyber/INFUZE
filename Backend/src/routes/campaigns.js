@@ -7,6 +7,7 @@ const { fail, validate } = require('../lib/http');
 const catalog = require('../lib/catalog');
 const llm = require('../services/llm');
 const campaigns = require('../services/campaigns');
+const ratings = require('../services/ratings');
 
 const router = express.Router();
 router.use(requireAuth, requireRole('business'));
@@ -120,6 +121,40 @@ router.delete('/:id/shortlist/:creatorId', async (req, res) => {
   res.json({
     shortlist: await campaigns.removeFromShortlist(await bizId(req), req.params.id, req.params.creatorId),
   });
+});
+
+// ---------------------------------------------------------------------------------------
+// UC-14 Review Campaign Performance — final metrics → ratings + campaign evaluation.
+// (Until live monitoring is built, the business enters each creator's final numbers.)
+// ---------------------------------------------------------------------------------------
+const count = (label) => z.number({ message: `${label} must be a number` }).int()
+  .min(0, `${label} cannot be negative`).max(10_000_000_000).optional().nullable();
+const resultsSchema = z.object({
+  results: z.array(z.object({
+    creatorId: z.string().regex(UUID, 'Invalid creator'),
+    reach: count('Reach'),
+    engagement: count('Engagements'),
+    clicks: count('Clicks'),
+    conversions: count('Conversions'),
+    deliverablesDelivered: count('Deliverables delivered'),
+    daysLate: z.number().int().min(0).max(365).optional().nullable(),
+    payout: z.number().min(0).max(100_000_000).optional().nullable(),
+  }).refine((r) => ['reach', 'engagement', 'clicks', 'conversions'].some((k) => r[k] != null), {
+    message: 'Enter at least one final metric for every creator',
+  })).min(1, 'Add the results of at least one creator').max(50)
+    .refine((a) => new Set(a.map((r) => r.creatorId)).size === a.length, 'Each creator only once'),
+});
+
+// POST /api/v1/campaigns/:id/results — evaluateCampaign(): rates creators, marks COMPLETED
+router.post('/:id/results', async (req, res) => {
+  const data = validate(resultsSchema, req.body, res);
+  if (!data) return;
+  res.json(await ratings.evaluateCampaign(await bizId(req), req.params.id, data.results));
+});
+
+// GET /api/v1/campaigns/:id/evaluation — campaign report (evaluation + ratings)
+router.get('/:id/evaluation', async (req, res) => {
+  res.json(await ratings.getCampaignEvaluation(await bizId(req), req.params.id));
 });
 
 module.exports = router;

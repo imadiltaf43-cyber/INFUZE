@@ -74,7 +74,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       } else {
         final p = await repo.updateCreator(
           displayName: _name.text.trim(),
-          niche: _niche!,
+          niche: _niche,
           location: _city!,
           bio: orNull(_bio),
           pricePerPost: double.tryParse(_price.text.trim()),
@@ -200,13 +200,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     ),
     _gap,
     AppDropdownField<String>(
-      label: 'Niche',
+      label: widget.creator?.nicheSource == 'detected'
+          ? 'Niche (detected from your content)'
+          : 'Niche (optional)',
       items: c.niches,
       value: _niche,
-      hint: 'Choose your main niche',
+      hint: 'Detected when you link a profile',
       icon: Icons.interests_outlined,
       onChanged: (v) => setState(() => _niche = v),
-      validator: (v) => v == null ? 'Choose a niche' : null,
     ),
     _gap,
     AppDropdownField<String>(

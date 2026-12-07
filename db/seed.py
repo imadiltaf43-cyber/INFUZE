@@ -140,6 +140,25 @@ OBJECTIVE_CTR = {"TRAFFIC": .022, "CONVERSIONS": .016, "APP_INSTALLS": .018, "EN
                  "AWARENESS": .006, "REACH": .005}
 OBJECTIVE_CVR = {"CONVERSIONS": .055, "APP_INSTALLS": .08, "TRAFFIC": .025}
 
+# Fictional brands and campaign names for the past-campaign history (made up, not real companies).
+BRANDS = {
+    "Beauty & Personal Care": ["GlowCo", "Noor Naturals", "Velvet Skin", "Saffron Glow"],
+    "Fashion & Apparel": ["Threadline", "Lawn Story", "Kurta Lane", "Rang Studio"],
+    "Food & Beverage": ["Chaska Bites", "Masala Box", "ChaiWala Co", "Crunchies"],
+    "Technology": ["Volt Mobile", "Pixel Mart", "ByteNest", "Zing Audio"],
+    "Health & Fitness": ["FitDesi", "ProteinPk", "Stride Gym", "Herbal Roots"],
+    "Travel & Hospitality": ["Safar Tours", "Northern Stays", "SkyHop", "Roam PK"],
+    "Education": ["LearnSmart", "Taleem Hub", "ExamAce", "SkillKar"],
+    "Finance": ["PaySa", "BachatPlus", "Wallet Go", "InvestEasy"],
+    "Retail & E-commerce": ["Bazaar Now", "CartPk", "DealDost", "ShopLane"],
+    "Entertainment": ["Filmy Nights", "Beat Box PK", "Funzone", "StreamDesi"],
+    "Other": ["Urban Basics", "Home Haven", "Daily Needs", "Kaam Pro"],
+}
+CAMPAIGN_THEMES = ["Summer", "Eid", "Monsoon", "Winter", "Ramadan", "Launch", "Back to School",
+                   "Independence Day", "Weekend", "Festive", "Spring", "Wedding Season"]
+OBJECTIVE_WORDS = {"CONVERSIONS": "Sale", "AWARENESS": "Launch", "REACH": "Spotlight",
+                   "ENGAGEMENT": "Challenge", "TRAFFIC": "Drive", "APP_INSTALLS": "App Push"}
+
 
 # --------------------------------------------------------------------------------------
 # Data classes
@@ -369,7 +388,10 @@ def niche_fit(campaign_niche: str, creator_niche: str) -> float:
     return .65
 
 
-def make_campaigns(rng, creators: list[Creator], n: int, today: date) -> list[dict]:
+def make_campaigns(rng, creators: list[Creator], n: int, today: date, seed: int = 42) -> list[dict]:
+    # Names and delivery details come from their own random stream, so adding them did not
+    # change the campaign outcomes the prediction model trains on.
+    rng_d = np.random.default_rng([seed, 0x5EED])
     rows: list[dict] = []
     by_platform = {p: [c for c in creators if any(pr.platform == p for pr in c.profiles)]
                    for p in PLATFORMS}
@@ -403,6 +425,11 @@ def make_campaigns(rng, creators: list[Creator], n: int, today: date) -> list[di
         budget = round(per_creator_budget * creator_count / 1000) * 1000
         started = today - timedelta(days=int(rng.integers(30, 730)))
         campaign_id = str(uuid.uuid4())
+        duration = int(rng_d.integers(10, 36))
+        ended = min(started + timedelta(days=duration), today - timedelta(days=1))
+        brand = str(rng_d.choice(BRANDS[industry]))
+        campaign_name = (f"{rng_d.choice(CAMPAIGN_THEMES)} {OBJECTIVE_WORDS[objective]}"
+                         if rng_d.random() < .8 else f"{brand} {OBJECTIVE_WORDS[objective]}")
 
         pool = by_platform[platform]
         matching = [c for c in pool if niche_fit(niche, c.niche) >= .85]
@@ -431,9 +458,19 @@ def make_campaigns(rng, creators: list[Creator], n: int, today: date) -> list[di
                       * math.exp(rng.normal(0, .25)))
             conversions = (clicks * OBJECTIVE_CVR.get(objective, .015) * g_fit * nf
                            * (.5 if c.is_fake else 1.0) * math.exp(rng.normal(0, .3)))
+            # Delivery record: most creators deliver everything on time; a few are late or
+            # miss a deliverable (more often for low-quality / fake accounts).
+            planned = sum(deliverables.values())
+            sloppy = .35 if c.is_fake else .08
+            delivered = planned - int(rng_d.binomial(planned, sloppy / 2))
+            days_late = int(rng_d.poisson(3)) if rng_d.random() < sloppy * 2 else 0
+            payout = round(c.price_per_post * eff_posts * rng_d.uniform(.85, 1.1) / 500) * 500
             rows.append({
                 "campaign_id": campaign_id,
+                "campaign_name": campaign_name,
+                "brand_name": brand,
                 "started_on": started.isoformat(),
+                "ended_on": ended.isoformat(),
                 "industry": industry,
                 "niche": niche,
                 "objective": objective,
@@ -449,6 +486,10 @@ def make_campaigns(rng, creators: list[Creator], n: int, today: date) -> list[di
                 "engagements": int(round(engagements)),
                 "clicks": int(round(clicks)),
                 "conversions": int(round(conversions)),
+                "deliverables_planned": planned,
+                "deliverables_delivered": delivered,
+                "days_late": days_late,
+                "payout": max(payout, 1000),
             })
     return rows
 
@@ -543,7 +584,7 @@ def main() -> None:
     rng = np.random.default_rng(args.seed)
     today = date.today()
     creators = make_creators(rng, args.creators, args.fake_rate, today)
-    campaigns = make_campaigns(rng, creators, args.campaigns, today)
+    campaigns = make_campaigns(rng, creators, args.campaigns, today, args.seed)
 
     n_profiles = sum(len(c.profiles) for c in creators)
     n_metrics = sum(len(p.metrics) for c in creators for p in c.profiles)

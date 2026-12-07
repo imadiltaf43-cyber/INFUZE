@@ -16,8 +16,11 @@ Future<void> openConnectSocials(BuildContext context) =>
         .push(MaterialPageRoute(builder: (_) => const ConnectSocialsScreen()));
 
 /// Connect Your Social Profiles (UC-04 Link Social Profile) — built from
-/// docs/ui/05_connect_your_social_profiles. Platform APIs are not approved yet, so
-/// after linking, the creator supplies their analytics (SRDS "Upload Creator Analytics").
+/// docs/ui/05_connect_your_social_profiles. The creator only pastes a link: the server
+/// retrieves the profile and recent posts through the platform API, stores them as history,
+/// detects the niche and runs Creator Intelligence. When the platform cannot share data
+/// (TikTok, personal Instagram accounts, server not configured) the creator uploads their
+/// analytics instead (SRDS "Upload Creator Analytics").
 class ConnectSocialsScreen extends ConsumerWidget {
   const ConnectSocialsScreen({super.key});
 
@@ -83,8 +86,9 @@ class ConnectSocialsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Link your public profiles so INFUZE can analyze your '
-              'performance. We only use data you allow.',
+              'Paste your profile link and INFUZE fetches your followers, likes, '
+              'engagement and posts automatically, and detects your niche. '
+              'We only use data the platform allows.',
               style: AppTextStyles.bodyMd.copyWith(
                 color: AppColors.onSurfaceVariant,
               ),
@@ -149,7 +153,7 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
 
   static const _taglines = {
     'instagram': 'Reels, posts and stories analytics',
-    'tiktok': 'Auto-sync public clips & sound analytics',
+    'tiktok': 'Clips & views — from your TikTok Studio analytics',
     'youtube': 'Long-form videos and Shorts analytics',
   };
   static const _examples = {
@@ -182,18 +186,57 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
       _error = null;
     });
     try {
-      final profiles = await ref
+      final result = await ref
           .read(socialRepositoryProvider)
           .link(widget.platform, _url.text);
       _url.clear();
       widget.onChanged();
-      // Straight to the analytics step for the profile just linked.
-      final linked = profiles
+      final linked = result.profiles
           .where((p) => p.platform == widget.platform)
           .firstOrNull;
-      if (linked != null && mounted) await _upload(linked);
+      if (!mounted || linked == null) return;
+      if (result.fetched) {
+        _snack(_fetchedMessage(linked, result));
+      } else {
+        // Platform data unavailable → Upload Creator Analytics (UC-04 exception path).
+        if (result.retrievalMessage != null) _snack(result.retrievalMessage!);
+        await _upload(linked);
+      }
     } on ApiException catch (e) {
       setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _fetchedMessage(SocialProfile p, AnalyticsResult r) {
+    final parts = <String>[
+      'Synced @${p.handle}',
+      if (p.stats != null) '${Fmt.compact(p.stats!.followers)} followers',
+      if (r.detectedNiche != null) '${r.detectedNiche} niche detected',
+      if (r.overallScore != null) 'Score ${r.overallScore!.round()}/100',
+    ];
+    return parts.join(' · ');
+  }
+
+  Future<void> _refresh(SocialProfile profile) async {
+    setState(() => _busy = true);
+    try {
+      final result = await ref
+          .read(socialRepositoryProvider)
+          .refresh(profile.id);
+      widget.onChanged();
+      if (!mounted) return;
+      final updated = result.profiles
+          .where((p) => p.id == profile.id)
+          .firstOrNull;
+      _snack(
+        result.fetched && updated != null
+            ? _fetchedMessage(updated, result)
+            : result.retrievalMessage ?? 'Could not refresh right now',
+      );
+    } on ApiException catch (e) {
+      _snack(e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -359,6 +402,13 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
         ),
       ],
     ),
+    if (_busy) ...[
+      const SizedBox(height: AppSpacing.sm),
+      Text(
+        'Fetching your public profile and recent posts…',
+        style: AppTextStyles.labelSm.copyWith(color: AppColors.secondary),
+      ),
+    ],
     if (_error != null) ...[
       const SizedBox(height: AppSpacing.sm),
       Container(
@@ -394,8 +444,9 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
 
   List<Widget> _needsData(SocialProfile p) => [
     Text(
-      'Platform access is not granted yet, so INFUZE couldn’t fetch metrics '
-      'automatically. You can supply your stats from ${Labels.platform(p.platform)} insights.',
+      p.fetchMessage ??
+          'INFUZE couldn’t fetch this profile’s metrics automatically. You can '
+              'supply your stats from ${Labels.platform(p.platform)} insights.',
       style: AppTextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
     ),
     const SizedBox(height: AppSpacing.md),
@@ -439,94 +490,135 @@ class _PlatformCardState extends ConsumerState<_PlatformCard> {
 
   Widget _stats(SocialProfile p) {
     final m = p.latest!;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 6, AppSpacing.xs, 6),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceContainerLow,
-        borderRadius: AppRadius.mdAll,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.groups_outlined,
-                    size: 18,
-                    color: AppColors.secondary,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    Fmt.compact(m.followers),
-                    style: AppTextStyles.headlineSm,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    p.platform == 'youtube' ? 'Subs' : 'Followers',
-                    style: AppTextStyles.labelSm.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ),
-                  if (m.engagementRate != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    const Icon(
-                      Icons.trending_up,
-                      size: 16,
-                      color: AppColors.success,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      '${(m.engagementRate! * 100).toStringAsFixed(1)}%',
-                      style: AppTextStyles.headlineSm,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      'Eng.',
-                      style: AppTextStyles.labelSm.copyWith(
-                        color: AppColors.onSurfaceVariant,
+    final st = p.stats;
+    final followersLabel = p.platform == 'youtube' ? 'Subscribers' : 'Followers';
+    final tiles = <(String, String)>[
+      (Fmt.compact(st?.followers ?? m.followers), followersLabel),
+      if (st != null && !st.likesHidden)
+        (Fmt.compact(st.likesLast30Days), 'Likes (30d)'),
+      if ((st?.engagementRate ?? m.engagementRate) != null)
+        (
+          '${((st?.engagementRate ?? m.engagementRate)! * 100).toStringAsFixed(1)}%',
+          'Engagement',
+        ),
+      if (st?.totalPosts != null)
+        (Fmt.compact(st!.totalPosts!), p.platform == 'youtube' ? 'Videos' : 'Posts')
+      else if (m.postsPerWeek != null)
+        ('${(m.postsPerWeek! * 4.345).round()}', 'Posts / month'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: const BoxDecoration(
+            color: AppColors.surfaceContainerLow,
+            borderRadius: AppRadius.mdAll,
+          ),
+          child: Row(
+            children: [
+              for (final (value, label) in tiles)
+                Expanded(
+                  child: Column(
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(value, style: AppTextStyles.headlineSm),
                       ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          PopupMenuButton<String>(
-            tooltip: 'Edit',
-            onSelected: (v) => v == 'update' ? _upload(p) : _remove(p),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'update', child: Text('Update analytics')),
-              PopupMenuItem(value: 'remove', child: Text('Remove profile')),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.labelSm.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: 6,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Edit',
-                    style: AppTextStyles.labelMd.copyWith(
-                      color: AppColors.secondary,
-                    ),
-                  ),
-                  const Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: AppColors.secondary,
-                  ),
-                ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            Icon(
+              p.isAutoSynced ? Icons.cloud_done_outlined : Icons.edit_note,
+              size: 16,
+              color: AppColors.onSurfaceVariant,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                [
+                  p.isAutoSynced
+                      ? 'Fetched from ${Labels.platform(p.platform)}'
+                      : 'Creator-provided data',
+                  if (p.detectedNiche != null) 'Niche: ${p.detectedNiche}',
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.labelSm.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+            PopupMenuButton<String>(
+              tooltip: 'Edit',
+              enabled: !_busy,
+              onSelected: (v) => switch (v) {
+                'refresh' => _refresh(p),
+                'update' => _upload(p),
+                _ => _remove(p),
+              },
+              itemBuilder: (_) => [
+                if (p.isAutoSynced)
+                  const PopupMenuItem(
+                    value: 'refresh',
+                    child: Text('Refresh data now'),
+                  )
+                else
+                  const PopupMenuItem(
+                    value: 'update',
+                    child: Text('Update analytics'),
+                  ),
+                const PopupMenuItem(value: 'remove', child: Text('Remove profile')),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: 6,
+                ),
+                child: _busy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Edit',
+                            style: AppTextStyles.labelMd.copyWith(
+                              color: AppColors.secondary,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right,
+                            size: 18,
+                            color: AppColors.secondary,
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

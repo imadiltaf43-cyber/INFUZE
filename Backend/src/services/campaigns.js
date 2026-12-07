@@ -144,6 +144,7 @@ async function loadCandidates(platform) {
             ci.audience_quality, ci.engagement_reliability, ci.reach_reliability,
             ci.growth_stability, ci.overall_score, ci.risk_level,
             coalesce((ci.features->>'weeks_of_data')::int, 26) as weeks,
+            ci.features->'history' as history,
             sp.audience, lm.followers, r.avg_reach, r.avg_likes, r.avg_comments
        from creator_profiles c
        join creator_intelligence ci on ci.creator_id = c.id
@@ -171,6 +172,12 @@ async function loadCandidates(platform) {
       overallScore: Number(r.overall_score),
       riskLevel: r.risk_level,
     },
+    // Long-term post-campaign rating (null until the creator has completed campaigns).
+    history: r.history ? {
+      campaigns: r.history.campaigns,
+      score: r.history.score,
+      performanceRatio: r.history.performanceRatio,
+    } : null,
     platforms: [{
       platform,
       audience: r.audience,

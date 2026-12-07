@@ -7,6 +7,7 @@ const { fail, validate } = require('../lib/http');
 const { PLATFORMS } = require('../lib/catalog');
 const intelligence = require('../services/intelligence');
 const social = require('../services/socialProfiles');
+const ratings = require('../services/ratings');
 
 const router = express.Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -43,8 +44,18 @@ router.post('/:id/analyze', requireAuth, requireRole('creator', 'business'), asy
 router.get('/:id/intelligence', requireAuth, requireRole('creator', 'business'), async (req, res) => {
   const id = await resolveCreator(req, res);
   if (!id) return;
+  // Platform-linked profiles older than a week are fetched again in the background.
+  if (req.user.role === 'creator') social.refreshStaleProfiles(id);
   res.json(await intelligence.getIntelligenceProfile(id));
 });
+
+// GET /api/v1/creator/:id/performance-history — View Performance History (UC-14 extension)
+router.get('/:id/performance-history', requireAuth, requireRole('creator', 'business'),
+  async (req, res) => {
+    const id = await resolveCreator(req, res);
+    if (!id) return;
+    res.json(await ratings.getHistory(id));
+  });
 
 // ---------------------------------------------------------------------------------------
 // UC-04 Link Social Profile — creators manage their own profiles ("me" or their own id).
@@ -69,17 +80,31 @@ const PROFILE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 router.get('/:id/social-profiles', requireAuth, requireRole('creator'), async (req, res) => {
   const id = await resolveCreator(req, res);
   if (!id) return;
-  res.json({ profiles: await social.listProfiles(id) });
+  social.refreshStaleProfiles(id); // background; the app sees the result on the next load
+  res.json({ profiles: await social.listProfiles(id), autoFetch: social.availability() });
 });
 
-// POST /api/v1/creator/me/social-profiles — validateUrl() + saveProfile()
+// POST /api/v1/creator/me/social-profiles — validateUrl() + saveProfile() + Retrieve Creator Data
+// → { profiles, retrieval: { status: ok|unavailable|error, message?, stats?, detectedNiche? },
+//     intelligence? }
 router.post('/:id/social-profiles', requireAuth, requireRole('creator'), async (req, res) => {
   const id = await resolveCreator(req, res);
   if (!id) return;
   const data = validate(linkSchema, req.body, res);
   if (!data) return;
-  res.status(201).json({ profiles: await social.saveProfile(id, data.platform, data.url) });
+  res.status(201).json(await social.linkSocialProfile(id, data.platform, data.url));
 });
+
+// POST /api/v1/creator/me/social-profiles/:profileId/refresh — fetch platform data again now
+router.post('/:id/social-profiles/:profileId/refresh', requireAuth, requireRole('creator'),
+  async (req, res) => {
+    const id = await resolveCreator(req, res);
+    if (!id) return;
+    if (!PROFILE_ID.test(req.params.profileId)) {
+      return fail(res, 404, 'NOT_FOUND', 'Social profile not found');
+    }
+    res.json(await social.refreshProfile(id, req.params.profileId));
+  });
 
 // POST /api/v1/creator/me/social-profiles/:profileId/analytics — Upload Creator Analytics
 router.post('/:id/social-profiles/:profileId/analytics', requireAuth, requireRole('creator'),
