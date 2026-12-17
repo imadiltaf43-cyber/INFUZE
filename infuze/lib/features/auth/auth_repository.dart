@@ -69,6 +69,29 @@ class AuthRepository {
     });
   }
 
+  // ---- Account recovery (SFR-003): email → 6-digit code → new password ----
+
+  /// Emails a reset code. Returns the resend cooldown in seconds.
+  Future<int> requestPasswordReset(String email) async {
+    final data = await _api.post('/auth/forgot-password', {'email': email});
+    return (data['resendAfterSeconds'] as num?)?.toInt() ?? 60;
+  }
+
+  /// Throws [ApiException] (BAD_CODE / CODE_EXPIRED) when the code is wrong.
+  Future<void> verifyResetCode(String email, String code) =>
+      _api.post('/auth/verify-reset-code', {'email': email, 'code': code});
+
+  /// Sets the new password. Every other session is signed out by the server.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) => _api.post('/auth/reset-password', {
+    'email': email,
+    'code': code,
+    'password': password,
+  });
+
   /// The signed-in user for the saved token, or null if there is no valid token.
   Future<AuthUser?> currentUser() async {
     if (await _api.readToken() == null) return null;

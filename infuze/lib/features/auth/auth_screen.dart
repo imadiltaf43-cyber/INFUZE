@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
 import 'auth_repository.dart';
+import 'forgot_password_screen.dart';
 import 'google_auth_service.dart';
 import 'session_controller.dart';
 
@@ -129,6 +130,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           role: _roleName,
         );
   });
+
+  /// Forgot Password flow; afterwards the Sign In tab opens with the email filled in.
+  Future<void> _recoverAccess() async {
+    FocusScope.of(context).unfocus();
+    final email = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => ForgotPasswordScreen(initialEmail: _email.text.trim()),
+      ),
+    );
+    if (email == null || !mounted) return;
+    _setMode(_Mode.signIn);
+    _email.text = email;
+    _password.clear();
+    _showError('Password updated. Sign in with your new password.');
+  }
 
   // ---- validators ------------------------------------------------------------
 
@@ -373,8 +389,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     return Center(
       child: InkWell(
         borderRadius: AppRadius.smAll,
-        // Password recovery is a later slice (needs an email service).
-        onTap: () => _showError('Password recovery is coming soon'),
+        onTap: _loading ? null : _recoverAccess,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xs),
           child: Text.rich(

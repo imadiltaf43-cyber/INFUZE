@@ -33,7 +33,12 @@ the ML service, OpenAI and social APIs.
 
 ## Current status
 - Authentication: register with role selection, login, Google sign-in. No email verification.
-  Password reset is NOT built yet (needs an email service); "Recover access" shows "coming soon".
+- Password reset (SFR-003, migration 008): "Recover access" → Forgot Password screen
+  (Request → Sent → Update). POST /auth/forgot-password emails a 6-digit code (HMAC-hashed in
+  `users.reset_code_hash`, 15 min, 5 wrong tries, 60 s resend cooldown; same reply for unknown
+  emails) → /auth/verify-reset-code → /auth/reset-password. `password_changed_at` makes
+  `requireAuth` reject older JWTs (SESSION_EXPIRED). Email over SMTP (`services/email.js`,
+  SMTP_* in .env); without SMTP_HOST the email is printed in the API console.
 - Design system is in `infuze/lib/core/theme/` and shared widgets in `infuze/lib/shared/widgets/`.
 - Built for the 7th-semester use case: migrations 001–007; profiles (GET/PUT /profile/business|creator);
   role-based homes; generated demo data (db/seed.py); ml-service (analyze-creator, match, predict);

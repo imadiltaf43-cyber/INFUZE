@@ -1,12 +1,14 @@
+const crypto = require('crypto');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const { OAuth2Client } = require('google-auth-library');
 const pool = require('../db');
-const { requireAuth } = require('../middleware/auth');
-const { fail } = require('../lib/http');
+const { requireAuth, notePasswordChanged } = require('../middleware/auth');
+const { fail, validate } = require('../lib/http');
 const { createProfileFor } = require('../services/profiles');
+const { sendPasswordResetCode } = require('../services/email');
 
 const router = express.Router();
 const googleClient = new OAuth2Client();
@@ -200,6 +202,125 @@ router.post('/google', async (req, res) => {
     console.error(e);
     fail(res, 500, 'SERVER_ERROR', 'Something went wrong');
   }
+});
+
+// ---- Account recovery (SFR-003, User.resetPassword(email)) ---------------------------------
+// 1. POST /forgot-password  { email }                 → emails a 6-digit code (valid 15 min)
+// 2. POST /verify-reset-code { email, code }           → checks the code (app moves to step 3)
+// 3. POST /reset-password   { email, code, password } → sets the new password and signs out
+//                                                        every older session
+// The reply to step 1 is the same whether or not the email is registered, so the form cannot be
+// used to find out who has an account.
+const RESET_MINUTES = 15;
+const RESET_MAX_ATTEMPTS = 5;
+const RESEND_SECONDS = 60;
+const resetRequests = new Map(); // email → last request time (ms), for the resend cooldown
+
+const emailSchema = z.object({ email: z.string().trim().email('Enter a valid email address') });
+const codeSchema = emailSchema.extend({
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code from the email'),
+});
+const resetSchema = codeSchema.extend({
+  password: z.string().min(12, 'Password must be at least 12 characters'),
+});
+
+function hashResetCode(userId, code) {
+  return crypto.createHmac('sha256', process.env.JWT_SECRET).update(`${userId}:${code}`).digest('hex');
+}
+
+router.post('/forgot-password', async (req, res) => {
+  const body = validate(emailSchema, req.body, res);
+  if (!body) return;
+  const email = body.email.toLowerCase();
+
+  const now = Date.now();
+  const last = resetRequests.get(email);
+  if (last && now - last < RESEND_SECONDS * 1000) {
+    const wait = Math.ceil((RESEND_SECONDS * 1000 - (now - last)) / 1000);
+    return fail(res, 429, 'TOO_SOON', `Please wait ${wait} seconds before asking for another code.`);
+  }
+  if (resetRequests.size > 10000) {
+    for (const [k, t] of resetRequests) if (now - t > RESEND_SECONDS * 1000) resetRequests.delete(k);
+  }
+  resetRequests.set(email, now);
+
+  const user = (await pool.query('select id, email from users where email = $1', [email])).rows[0];
+  if (user) {
+    const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+    await pool.query(
+      `update users set reset_code_hash = $2, reset_attempts = 0,
+              reset_expires_at = now() + make_interval(mins => $3) where id = $1`,
+      [user.id, hashResetCode(user.id, code), RESET_MINUTES]
+    );
+    try {
+      await sendPasswordResetCode(user.email, code, RESET_MINUTES);
+    } catch (e) {
+      console.error('[forgot-password] email failed:', e.message);
+      resetRequests.delete(email);
+      return fail(res, 503, 'EMAIL_FAILED', 'We could not send the email right now. Please try again later.');
+    }
+  }
+  res.json({
+    message: `If ${email} has an INFUZE account, a reset code is on its way.`,
+    expiresInMinutes: RESET_MINUTES,
+    resendAfterSeconds: RESEND_SECONDS,
+  });
+});
+
+/**
+ * Checks the code for this email. Wrong guesses are counted; after RESET_MAX_ATTEMPTS the code
+ * is cancelled. Returns the user row, or sends the error and returns null.
+ */
+async function checkResetCode(res, email, code) {
+  const user = (await pool.query(
+    `select id, reset_code_hash, reset_attempts, reset_expires_at > now() as valid
+       from users where email = $1`, [email])).rows[0];
+  if (!user || !user.reset_code_hash || !user.valid) {
+    fail(res, 400, 'CODE_EXPIRED', 'This code has expired. Ask for a new one.');
+    return null;
+  }
+  const expected = Buffer.from(user.reset_code_hash, 'hex');
+  const given = Buffer.from(hashResetCode(user.id, code), 'hex');
+  if (!crypto.timingSafeEqual(expected, given)) {
+    const attempts = user.reset_attempts + 1;
+    if (attempts >= RESET_MAX_ATTEMPTS) {
+      await pool.query(
+        'update users set reset_code_hash = null, reset_expires_at = null, reset_attempts = 0 where id = $1',
+        [user.id]);
+      fail(res, 400, 'CODE_EXPIRED', 'Too many wrong codes. Ask for a new one.');
+    } else {
+      await pool.query('update users set reset_attempts = $2 where id = $1', [user.id, attempts]);
+      const left = RESET_MAX_ATTEMPTS - attempts;
+      fail(res, 400, 'BAD_CODE', `That code is not correct. ${left} attempt${left === 1 ? '' : 's'} left.`);
+    }
+    return null;
+  }
+  return user;
+}
+
+router.post('/verify-reset-code', async (req, res) => {
+  const body = validate(codeSchema, req.body, res);
+  if (!body) return;
+  if (await checkResetCode(res, body.email.toLowerCase(), body.code)) res.json({ valid: true });
+});
+
+router.post('/reset-password', async (req, res) => {
+  const body = validate(resetSchema, req.body, res);
+  if (!body) return;
+  const email = body.email.toLowerCase();
+  const user = await checkResetCode(res, email, body.code);
+  if (!user) return;
+
+  const hash = await bcrypt.hash(body.password, 10);
+  // The API's clock, not the database's: token iat values come from this server.
+  const changed = new Date();
+  await pool.query(
+    `update users set password_hash = $2, password_changed_at = $3,
+            reset_code_hash = null, reset_expires_at = null, reset_attempts = 0
+      where id = $1`, [user.id, hash, changed]);
+  notePasswordChanged(user.id, changed);
+  failedLogins.delete(email); // a successful reset lifts a login lockout
+  res.json({ message: 'Your password has been updated. Sign in with your new password.' });
 });
 
 router.get('/me', requireAuth, async (req, res) => {

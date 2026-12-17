@@ -243,6 +243,32 @@ async function main() {
     assert.equal(removed2.intelligence, null);
     step('remove social profile clears intelligence');
 
+    // SFR-003 Account recovery. The code goes by email, so the test stores a known code's hash.
+    token = null;
+    await call('POST', '/auth/forgot-password', { email: `nobody.${Date.now()}@example.com` });
+    await call('POST', '/auth/forgot-password', { email: creatorEmail });
+    await call('POST', '/auth/forgot-password', { email: creatorEmail }, 429);
+    const { id: creatorUserId } = (await pool.query(
+      'select id from users where email = $1', [creatorEmail])).rows[0];
+    const knownHash = require('crypto').createHmac('sha256', process.env.JWT_SECRET)
+      .update(`${creatorUserId}:123456`).digest('hex');
+    await pool.query('update users set reset_code_hash = $2 where id = $1', [creatorUserId, knownHash]);
+    const wrong = await call('POST', '/auth/verify-reset-code', { email: creatorEmail, code: '000000' }, 400);
+    assert.equal(wrong.error.code, 'BAD_CODE');
+    await call('POST', '/auth/verify-reset-code', { email: creatorEmail, code: '123456' });
+    await new Promise((r) => setTimeout(r, 1100)); // the old token must be from an earlier second
+    await call('POST', '/auth/reset-password',
+      { email: creatorEmail, code: '123456', password: 'new-smoke-password' });
+    await call('POST', '/auth/verify-reset-code', { email: creatorEmail, code: '123456' }, 400);
+    token = creator.creatorToken;
+    const expired = await call('GET', '/auth/me', undefined, 401);
+    assert.equal(expired.error.code, 'SESSION_EXPIRED');
+    token = null;
+    await call('POST', '/auth/login', { email: creatorEmail, password: 'smoke-test-password' }, 401);
+    token = (await call('POST', '/auth/login', { email: creatorEmail, password: 'new-smoke-password' })).token;
+    await call('GET', '/auth/me');
+    step('password reset: code checked, password changed, old session signed out');
+
     console.log('\nAll checks passed.');
   } finally {
     // Deleting the test business removes its campaign's ratings, so the rated creators'
