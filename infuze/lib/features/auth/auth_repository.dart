@@ -10,6 +10,8 @@ class AuthUser {
     required this.email,
     required this.fullName,
     required this.role,
+    this.hasPassword = true,
+    this.passwordChangedAt,
   });
   final String id;
   final String email;
@@ -17,13 +19,32 @@ class AuthUser {
   fullName; // may be empty for creators until they fill their profile
   final String role; // 'business' or 'creator'
 
+  /// False for Google-only accounts (no password to change).
+  final bool hasPassword;
+
+  /// When the password was last changed or reset (null = never since sign-up).
+  final DateTime? passwordChangedAt;
+
   bool get isBusiness => role == 'business';
+
+  AuthUser copyWith({String? fullName}) => AuthUser(
+    id: id,
+    email: email,
+    fullName: fullName ?? this.fullName,
+    role: role,
+    hasPassword: hasPassword,
+    passwordChangedAt: passwordChangedAt,
+  );
 
   factory AuthUser.fromJson(Map<String, dynamic> j) => AuthUser(
     id: j['id'] as String,
     email: j['email'] as String,
     fullName: (j['fullName'] as String?) ?? '',
     role: j['role'] as String,
+    hasPassword: (j['hasPassword'] as bool?) ?? true,
+    passwordChangedAt: j['passwordChangedAt'] == null
+        ? null
+        : DateTime.tryParse(j['passwordChangedAt'] as String),
   );
 }
 
@@ -31,8 +52,12 @@ class AuthRepository {
   AuthRepository(this._api);
   final ApiClient _api;
 
-  Future<AuthUser> _signIn(String path, Map<String, dynamic> body) async {
-    final data = await _api.post(path, body);
+  Future<AuthUser> _signIn(
+    String path,
+    Map<String, dynamic> body, {
+    bool put = false,
+  }) async {
+    final data = put ? await _api.put(path, body) : await _api.post(path, body);
     await _api.saveToken(data['token'] as String);
     return AuthUser.fromJson(data['user'] as Map<String, dynamic>);
   }
@@ -91,6 +116,18 @@ class AuthRepository {
     'code': code,
     'password': password,
   });
+
+  /// Changes the password of the signed-in user and keeps this session signed in
+  /// (the server returns a new token; other devices are signed out).
+  Future<AuthUser> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    return _signIn('/auth/password', {
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+    }, put: true);
+  }
 
   /// The signed-in user for the saved token, or null if there is no valid token.
   Future<AuthUser?> currentUser() async {

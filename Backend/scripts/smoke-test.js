@@ -269,6 +269,26 @@ async function main() {
     await call('GET', '/auth/me');
     step('password reset: code checked, password changed, old session signed out');
 
+    // SFR-004 changePassword(oldPwd, newPwd): this session gets a new token, others end.
+    const tokenBefore = token;
+    const wrongOld = await call('PUT', '/auth/password',
+      { currentPassword: 'not-my-password', newPassword: 'changed-smoke-password' }, 400);
+    assert.equal(wrongOld.error.code, 'WRONG_PASSWORD');
+    await call('PUT', '/auth/password',
+      { currentPassword: 'new-smoke-password', newPassword: 'new-smoke-password' }, 400);
+    await new Promise((r) => setTimeout(r, 1100));
+    const changedPw = await call('PUT', '/auth/password',
+      { currentPassword: 'new-smoke-password', newPassword: 'changed-smoke-password' });
+    assert.equal(changedPw.user.hasPassword, true);
+    assert.ok(changedPw.user.passwordChangedAt);
+    token = changedPw.token;
+    await call('GET', '/auth/me');
+    token = tokenBefore;
+    await call('GET', '/auth/me', undefined, 401);
+    token = null;
+    await call('POST', '/auth/login', { email: creatorEmail, password: 'changed-smoke-password' });
+    step('change password: current password checked, new token issued, other sessions signed out');
+
     console.log('\nAll checks passed.');
   } finally {
     // Deleting the test business removes its campaign's ratings, so the rated creators'

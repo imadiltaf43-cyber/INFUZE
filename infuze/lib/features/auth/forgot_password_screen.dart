@@ -8,7 +8,7 @@ import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
 import 'auth_repository.dart';
 import 'auth_screen.dart' show kMinPasswordLength;
-import 'password_helpers.dart';
+import 'password_helpers.dart' show suggestEmail;
 
 enum _Step { request, sent, update }
 
@@ -622,7 +622,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: AppSpacing.sm),
-            _strengthMeter(),
+            PasswordStrengthMeter(
+              password: _password.text,
+              minLength: kMinPasswordLength,
+            ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
               label: 'Confirm New Password',
@@ -634,10 +637,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               validator: _validateConfirm,
               onChanged: (_) => setState(() {}),
             ),
-            if (_confirm.text.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xs),
-              _matchLine(),
-            ],
+            PasswordMatchLine(password: _password.text, confirm: _confirm.text),
             const SizedBox(height: AppSpacing.lg),
             PrimaryButton(
               label: 'Update Password',
@@ -648,91 +648,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _strengthMeter() {
-    final score = passwordStrength(
-      _password.text,
-      minLength: kMinPasswordLength,
-    );
-    final color = switch (score) {
-      0 || 1 => AppColors.error,
-      2 => AppColors.warningDot,
-      3 => AppColors.secondary,
-      _ => AppColors.success,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Security Level',
-                style: AppTextStyles.labelSm.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-            ),
-            if (_password.text.isNotEmpty) ...[
-              Icon(
-                score >= 3 ? Icons.verified_user_outlined : Icons.info_outline,
-                size: 14,
-                color: color,
-              ),
-              const SizedBox(width: 2),
-              Text(
-                passwordStrengthLabels[score],
-                style: AppTextStyles.labelSm.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Row(
-          children: [
-            for (var i = 0; i < 4; i++) ...[
-              if (i > 0) const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: i < score ? color : AppColors.surfaceContainerHigh,
-                    borderRadius: AppRadius.pillAll,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Use $kMinPasswordLength+ characters with upper and lower case, a number and a symbol.',
-          style: AppTextStyles.bodySm.copyWith(
-            color: AppColors.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _matchLine() {
-    final match = _confirm.text == _password.text;
-    final color = match ? AppColors.success : AppColors.error;
-    return Row(
-      children: [
-        Icon(match ? Icons.check : Icons.close, size: 14, color: color),
-        const SizedBox(width: AppSpacing.xs),
-        Text(
-          match ? 'Passwords match' : 'Passwords do not match yet',
-          style: AppTextStyles.labelSm.copyWith(color: color),
-        ),
-      ],
     );
   }
 

@@ -19,9 +19,7 @@ class SessionController extends AsyncNotifier<AuthUser?> {
   void nameChanged(String fullName) {
     final u = state.value;
     if (u == null) return;
-    state = AsyncData(
-      AuthUser(id: u.id, email: u.email, fullName: fullName, role: u.role),
-    );
+    state = AsyncData(u.copyWith(fullName: fullName));
   }
 
   Future<void> logout() async {

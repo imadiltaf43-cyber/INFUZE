@@ -9,6 +9,7 @@ export 'infuze_app_bar.dart';
 export 'infuze_wordmark.dart';
 export 'initials_avatar.dart';
 export 'metric_card.dart';
+export 'password_strength.dart';
 export 'primary_button.dart';
 export 'role_bottom_nav.dart';
 export 'score_widgets.dart';

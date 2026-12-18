@@ -1,6 +1,9 @@
 /// Small pure helpers for the Forgot Password screen (kept separate so they can be unit tested).
 library;
 
+export '../../shared/widgets/password_strength.dart'
+    show passwordStrength, passwordStrengthLabels;
+
 const _knownDomains = [
   'gmail.com',
   'yahoo.com',
@@ -52,23 +55,3 @@ int _distance(String a, String b) {
   }
   return prev[b.length];
 }
-
-/// 0–4: one point each for 12+ characters, upper + lower case, a digit and a symbol.
-/// Passwords shorter than [minLength] score at most 1.
-int passwordStrength(String p, {int minLength = 12}) {
-  if (p.isEmpty) return 0;
-  var score = 0;
-  if (p.length >= minLength) score++;
-  if (RegExp('[a-z]').hasMatch(p) && RegExp('[A-Z]').hasMatch(p)) score++;
-  if (RegExp(r'\d').hasMatch(p)) score++;
-  if (RegExp(r'[^A-Za-z0-9]').hasMatch(p)) score++;
-  return p.length < minLength ? (score > 1 ? 1 : score) : score;
-}
-
-const passwordStrengthLabels = [
-  'Too weak',
-  'Weak password',
-  'Fair password',
-  'Good password',
-  'Strong password',
-];

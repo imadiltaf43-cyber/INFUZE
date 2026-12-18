@@ -43,7 +43,14 @@ function makeToken(user) {
 }
 
 function publicUser(u) {
-  return { id: u.id, email: u.email, fullName: u.full_name || '', role: u.role };
+  return {
+    id: u.id,
+    email: u.email,
+    fullName: u.full_name || '',
+    role: u.role,
+    hasPassword: Boolean(u.password_hash), // false for Google-only accounts
+    passwordChangedAt: u.password_changed_at || null,
+  };
 }
 
 /** Inserts the user and their matching Business/Creator profile in one transaction. */
@@ -323,9 +330,55 @@ router.post('/reset-password', async (req, res) => {
   res.json({ message: 'Your password has been updated. Sign in with your new password.' });
 });
 
+// ---- Change password (SFR-004, User.changePassword(oldPwd, newPwd)) ------------------------
+// Signed-in users only. Wrong current passwords count towards the same lockout as sign-in.
+// Every other session is signed out; this one gets a fresh token so it stays signed in.
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Enter your current password'),
+  newPassword: z.string().min(12, 'New password must be at least 12 characters'),
+});
+
+router.put('/password', requireAuth, async (req, res) => {
+  const body = validate(changePasswordSchema, req.body, res);
+  if (!body) return;
+  const user = (await pool.query('select * from users where id = $1', [req.user.id])).rows[0];
+  if (!user) return fail(res, 404, 'NOT_FOUND', 'User not found');
+  if (!user.password_hash) {
+    return fail(res, 400, 'NO_PASSWORD',
+      'This account uses Google sign-in and has no password yet. Sign out and use "Recover access" to set one.');
+  }
+  const minutes = loginBlocked(user.email);
+  if (minutes) {
+    return fail(res, 429, 'TOO_MANY_ATTEMPTS',
+      `Too many wrong passwords. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
+  }
+  if (!(await bcrypt.compare(body.currentPassword, user.password_hash))) {
+    recordFailedLogin(user.email);
+    // 400, not 401: the app treats 401 as "signed out".
+    return fail(res, 400, 'WRONG_PASSWORD', 'Your current password is not correct.');
+  }
+  if (await bcrypt.compare(body.newPassword, user.password_hash)) {
+    return fail(res, 400, 'SAME_PASSWORD', 'Choose a password different from your current one.');
+  }
+  failedLogins.delete(user.email);
+
+  const changed = new Date(); // API clock, as for reset-password
+  const updated = (await pool.query(
+    `update users set password_hash = $2, password_changed_at = $3,
+            reset_code_hash = null, reset_expires_at = null, reset_attempts = 0
+      where id = $1 returning *`,
+    [user.id, await bcrypt.hash(body.newPassword, 10), changed])).rows[0];
+  notePasswordChanged(user.id, changed);
+  res.json({
+    message: 'Password updated. Other devices have been signed out.',
+    user: publicUser(updated),
+    token: makeToken(updated),
+  });
+});
+
 router.get('/me', requireAuth, async (req, res) => {
   const result = await pool.query(
-    'select id, email, full_name, role from users where id = $1',
+    'select id, email, full_name, role, password_hash, password_changed_at from users where id = $1',
     [req.user.id]
   );
   const u = result.rows[0];

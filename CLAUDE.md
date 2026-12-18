@@ -39,6 +39,11 @@ the ML service, OpenAI and social APIs.
   emails) → /auth/verify-reset-code → /auth/reset-password. `password_changed_at` makes
   `requireAuth` reject older JWTs (SESSION_EXPIRED). Email over SMTP (`services/email.js`,
   SMTP_* in .env); without SMTP_HOST the email is printed in the API console.
+- Change password (SFR-004): Profile → "Change Password" bottom sheet → PUT /auth/password
+  { currentPassword, newPassword }. Wrong current passwords count towards the login lockout;
+  returns a new token (other sessions end). Google-only accounts (`hasPassword: false`) are told to
+  use "Recover access". Shared `PasswordStrengthMeter` / `PasswordMatchLine` in shared/widgets.
+  Run `npm run smoke` with `SMTP_HOST=` on the API so the test does not send real emails.
 - Design system is in `infuze/lib/core/theme/` and shared widgets in `infuze/lib/shared/widgets/`.
 - Built for the 7th-semester use case: migrations 001–007; profiles (GET/PUT /profile/business|creator);
   role-based homes; generated demo data (db/seed.py); ml-service (analyze-creator, match, predict);

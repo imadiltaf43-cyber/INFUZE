@@ -6,6 +6,7 @@ import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
 import '../auth/session_controller.dart';
 import '../social/connect_socials_screen.dart';
+import 'change_password_sheet.dart';
 import 'edit_profile_screen.dart';
 import 'profile_models.dart';
 import 'profile_repository.dart';
@@ -248,8 +249,10 @@ class _ProfileLayout extends ConsumerWidget {
               _SettingsRow(
                 icon: Icons.lock_outline,
                 title: 'Change Password',
-                subtitle: 'Update your sign-in password',
-                onTap: () => showComingSoon(context, 'Change password'),
+                subtitle: passwordUpdatedLabel(
+                  ref.watch(sessionProvider).value,
+                ),
+                onTap: () => _changePassword(context, ref),
               ),
               _SettingsRow(
                 icon: Icons.shield_outlined,
@@ -313,6 +316,29 @@ class _ProfileLayout extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _changePassword(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (ref.read(sessionProvider).value?.hasPassword == false) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'You sign in with Google, so there is no password to change. '
+            'To add one, sign out and use "Recover access".',
+          ),
+        ),
+      );
+      return;
+    }
+    final changed = await showChangePasswordSheet(context);
+    if (changed == true) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Password updated. Other devices have been signed out.'),
+        ),
+      );
+    }
   }
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
