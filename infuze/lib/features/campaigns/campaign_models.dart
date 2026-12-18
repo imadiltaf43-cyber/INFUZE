@@ -25,6 +25,7 @@ class Campaign {
     required this.hasRequirementProfile,
     required this.matchCount,
     required this.shortlistCount,
+    this.planStatus,
     required this.createdAt,
   });
 
@@ -48,6 +49,8 @@ class Campaign {
   final bool hasRequirementProfile;
   final int matchCount;
   final int shortlistCount;
+  /// Latest optimization plan: 'PROPOSED', 'ACCEPTED' or null (none yet).
+  final String? planStatus;
   final DateTime createdAt;
 
   factory Campaign.fromJson(Map<String, dynamic> j) => Campaign(
@@ -73,6 +76,7 @@ class Campaign {
     hasRequirementProfile: j['requirementProfile'] != null,
     matchCount: _int(j['matchCount']),
     shortlistCount: _int(j['shortlistCount']),
+    planStatus: j['planStatus'] as String?,
     createdAt: DateTime.parse(j['createdAt'] as String),
   );
 }

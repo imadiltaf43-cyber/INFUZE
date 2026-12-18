@@ -6,3 +6,4 @@ pandas>=2.2
 scikit-learn>=1.6
 xgboost>=2.1
 joblib>=1.4
+pulp>=2.9,<3  # 3.x+ no longer bundles the CBC solver and changes the API

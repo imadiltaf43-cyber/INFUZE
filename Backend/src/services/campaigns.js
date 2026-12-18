@@ -35,6 +35,7 @@ const toCampaign = (r) => ({
   ...(r.match_count !== undefined && {
     matchCount: Number(r.match_count),
     shortlistCount: Number(r.shortlist_count),
+    planStatus: r.plan_status ?? null, // latest OptimizationPlan: PROPOSED / ACCEPTED
   }),
 });
 
@@ -71,7 +72,9 @@ async function listCampaigns(businessId) {
     `select c.*,
             (select count(*) from creator_matches m where m.campaign_id = c.id) as match_count,
             (select count(*) from shortlists s join shortlist_creators sc on sc.shortlist_id = s.id
-              where s.campaign_id = c.id) as shortlist_count
+              where s.campaign_id = c.id) as shortlist_count,
+            (select o.status from optimization_plans o where o.campaign_id = c.id
+              order by (o.status = 'ACCEPTED') desc, o.created_at desc limit 1) as plan_status
        from campaigns c where c.business_id = $1 order by c.created_at desc`,
     [businessId]
   );
@@ -83,7 +86,9 @@ async function getDetails(businessId, campaignId) {
     `select c.*,
             (select count(*) from creator_matches m where m.campaign_id = c.id) as match_count,
             (select count(*) from shortlists s join shortlist_creators sc on sc.shortlist_id = s.id
-              where s.campaign_id = c.id) as shortlist_count
+              where s.campaign_id = c.id) as shortlist_count,
+            (select o.status from optimization_plans o where o.campaign_id = c.id
+              order by (o.status = 'ACCEPTED') desc, o.created_at desc limit 1) as plan_status
        from campaigns c where c.id = $1 and c.business_id = $2`,
     [campaignId, businessId]
   );
@@ -519,4 +524,5 @@ module.exports = {
   saveMatches,
   savePrediction,
   updateStatus,
+  MATCH_SELECT,
 };

@@ -6,13 +6,15 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
+import '../optimization/optimizer_screen.dart';
 import '../performance/record_results_screen.dart';
 import 'campaign_models.dart';
 import 'campaign_repository.dart';
 import 'match_detail_screen.dart';
 
 /// Campaign Shortlist — built from docs/ui/09_campaign_shortlist.
-/// Compare and Optimize Shortlist (Module 4/5) are out of scope. When the campaign is over,
+/// "Optimize Shortlist" opens the ILP optimizer (Module 4, SFR-023); Compare (Module 5) is
+/// not built yet. When the campaign is over,
 /// "Record Final Results" rates the shortlisted creators (Module 7, UC-14).
 class ShortlistScreen extends ConsumerWidget {
   const ShortlistScreen({super.key, required this.campaignId});
@@ -96,11 +98,24 @@ class ShortlistScreen extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.sm),
                   ],
                   const SizedBox(height: AppSpacing.sm),
+                  PrimaryButton(
+                    label: 'Optimize Shortlist',
+                    leadingIcon: Icons.hub_outlined,
+                    onPressed: () => Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                OptimizerScreen(campaignId: campaignId),
+                          ),
+                        )
+                        .then((_) => ref.invalidate(shortlistProvider(campaignId))),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
                   const InfoNote(
                     icon: Icons.tips_and_updates_outlined,
                     text:
-                        'Next: multi-creator optimisation will pick the best combination '
-                        'from this shortlist within your budget.',
+                        'The optimizer picks the best combination from this shortlist '
+                        'within your budget, creator count and risk limit.',
                   ),
                   if (campaign != null && campaign.status != 'COMPLETED') ...[
                     const SizedBox(height: AppSpacing.lg),

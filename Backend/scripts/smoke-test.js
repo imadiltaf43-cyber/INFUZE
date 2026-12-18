@@ -155,6 +155,44 @@ async function main() {
     assert.equal(removed.shortlist.length, 0);
     step('shortlist add / survives re-run / remove');
 
+    // UC-08 Optimize Creator Combination (ILP). Empty shortlist → all recommendations.
+    assert.equal((await call('GET', `/campaigns/${campaign.id}/plan`)).plan, null);
+    const t1 = Date.now();
+    const opt = await call('POST', `/campaigns/${campaign.id}/optimize`, {});
+    const optMs = Date.now() - t1;
+    assert.equal(opt.feasible, true, opt.message);
+    const plan = opt.plan;
+    assert.equal(plan.candidateSource, 'recommendations');
+    assert.equal(plan.goal, 'MAX_CONVERSIONS');
+    assert.equal(plan.selectedCreatorIds.length, 3);
+    assert.ok(plan.totalCost <= 300000, 'plan must fit the budget');
+    assert.ok(plan.candidates.filter((c) => !c.selected).every((c) => c.reason), 'left-out creators get a reason');
+    assert.ok(optMs < 15_000, `optimization took ${optMs} ms (SRDS 4.1.3: within 15 s)`);
+    step(`optimizeCampaign(): ${plan.selectedCreatorIds.length} of ${plan.candidates.length} creators, `
+      + `Rs ${plan.totalCost} of 300000, ${plan.totals.conversions.expected} conversions expected, `
+      + `${plan.solver.status} in ${optMs} ms`);
+
+    const tight = await call('POST', `/campaigns/${campaign.id}/optimize`, { budget: 10000 });
+    assert.equal(tight.feasible, false);
+    const fix = tight.suggestions.find((s) => s.change.budget);
+    assert.ok(fix, 'infeasible → suggest a budget');
+    const fixed = await call('POST', `/campaigns/${campaign.id}/optimize`, { budget: fix.change.budget });
+    assert.equal(fixed.feasible, true, 'the suggested budget must work');
+    await call('POST', `/campaigns/${campaign.id}/plans/${plan.id}/accept`, undefined, 409);
+    step(`no feasible plan → "${tight.message}" → suggested budget works`);
+
+    const reach = await call('POST', `/campaigns/${campaign.id}/optimize`, { goal: 'MAX_REACH', riskLimit: 'LOW' });
+    assert.equal(reach.feasible, true, reach.message);
+    assert.ok(reach.plan.totals.uniqueReach.expected <= reach.plan.totals.reach.expected);
+    const accepted = await call('POST', `/campaigns/${campaign.id}/plans/${reach.plan.id}/accept`);
+    assert.equal(accepted.plan.status, 'ACCEPTED');
+    const afterAccept = await call('GET', `/campaigns/${campaign.id}/shortlist`);
+    assert.ok(reach.plan.selectedCreatorIds.every((id) => afterAccept.shortlist.some((s) => s.creatorId === id)),
+      'accepted plan creators are shortlisted');
+    assert.equal((await call('GET', `/campaigns/${campaign.id}`)).campaign.planStatus, 'ACCEPTED');
+    assert.equal((await call('GET', `/campaigns/${campaign.id}/plan`)).plan.id, reach.plan.id);
+    step('acceptPlan(): plan accepted, its creators added to the shortlist');
+
     // UC-14: final results → ratings vs prediction → campaign COMPLETED → creator history.
     const [a, b] = [...rec.matches].sort((x, y) => y.prediction.conversions.low - x.prediction.conversions.low);
     assert.ok(b.prediction.conversions.low >= 2, 'need a creator with a measurable conversion range');

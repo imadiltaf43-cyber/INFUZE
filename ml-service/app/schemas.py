@@ -142,3 +142,25 @@ class CampaignResultsIn(BaseModel):
 class EvaluateRequest(BaseModel):
     """One or more completed campaigns (batch, so the seeded history is one call per page)."""
     campaigns: list[CampaignResultsIn] = Field(min_length=1, max_length=500)
+
+
+class OptimizeCandidateIn(BaseModel):
+    creatorId: str
+    name: str | None = None
+    niche: str | None = None
+    location: str | None = None
+    segment: str | None = None
+    cost: float | None = Field(default=None, ge=0)
+    matchScore: float | None = None
+    riskLevel: str | None = None
+    prediction: dict[str, RangeIn] | None = None
+
+
+class OptimizeRequest(BaseModel):
+    """MLService.optimizeCombination(constraints) (UC-08)."""
+    goal: Literal["MAX_REACH", "MAX_CONVERSIONS", "MAX_ENGAGEMENT", "BALANCED"]
+    budget: float = Field(gt=0)
+    creatorCount: int = Field(ge=1, le=20)
+    riskLimit: Literal["LOW", "MEDIUM"] = "MEDIUM"
+    dedupe: bool = True
+    candidates: list[OptimizeCandidateIn] = Field(min_length=1, max_length=50)

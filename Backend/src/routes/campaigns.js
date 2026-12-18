@@ -8,6 +8,7 @@ const catalog = require('../lib/catalog');
 const llm = require('../services/llm');
 const campaigns = require('../services/campaigns');
 const ratings = require('../services/ratings');
+const optimization = require('../services/optimization');
 
 const router = express.Router();
 router.use(requireAuth, requireRole('business'));
@@ -121,6 +122,36 @@ router.delete('/:id/shortlist/:creatorId', async (req, res) => {
   res.json({
     shortlist: await campaigns.removeCreator(await bizId(req), req.params.id, req.params.creatorId),
   });
+});
+
+// ---------------------------------------------------------------------------------------
+// UC-08 Optimize Creator Combination (Module 4) — ILP over the shortlist / recommendations.
+// ---------------------------------------------------------------------------------------
+const optimizeSchema = z.object({
+  goal: z.enum(['MAX_REACH', 'MAX_CONVERSIONS', 'MAX_ENGAGEMENT', 'BALANCED']).optional(),
+  budget: z.number({ message: 'Budget must be a number' })
+    .min(10000, 'Budget must be at least Rs. 10,000').max(1_000_000_000).optional(),
+  creatorCount: z.number().int().min(1, 'At least 1 creator').max(20, 'At most 20 creators').optional(),
+  riskLimit: z.enum(['LOW', 'MEDIUM']).optional(),
+  source: z.enum(['shortlist', 'recommendations']).optional(),
+});
+
+// POST /api/v1/campaigns/:id/optimize — Campaign.optimize(constraints)
+router.post('/:id/optimize', async (req, res) => {
+  const data = validate(optimizeSchema, req.body || {}, res);
+  if (!data) return;
+  res.json(await optimization.optimizeCampaign(await bizId(req), req.params.id, data));
+});
+
+// GET /api/v1/campaigns/:id/plan — the accepted or latest proposed plan (or null)
+router.get('/:id/plan', async (req, res) => {
+  res.json({ plan: await optimization.getPlan(await bizId(req), req.params.id) });
+});
+
+// POST /api/v1/campaigns/:id/plans/:planId/accept — acceptPlan()
+router.post('/:id/plans/:planId/accept', async (req, res) => {
+  if (!UUID.test(req.params.planId)) return fail(res, 404, 'NOT_FOUND', 'Plan not found');
+  res.json({ plan: await optimization.acceptPlan(await bizId(req), req.params.id, req.params.planId) });
 });
 
 // ---------------------------------------------------------------------------------------

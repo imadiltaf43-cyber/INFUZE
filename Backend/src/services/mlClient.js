@@ -33,4 +33,6 @@ module.exports = {
   matchCreators: (payload) => call('/ml/match', payload),
   predictPerformance: (payload) => call('/ml/predict', payload),
   evaluateCampaign: (payload) => call('/ml/evaluate-campaign', payload, 120_000),
+  // SRDS 4.1.3: up to 50 candidates within 15 s (the solver itself is capped at 10 s).
+  optimizeCombination: (payload) => call('/ml/optimize', payload, 30_000),
 };

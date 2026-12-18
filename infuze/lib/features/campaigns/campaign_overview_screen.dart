@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/labels.dart';
 import '../../core/theme/theme.dart';
 import '../../shared/widgets/widgets.dart';
+import '../optimization/optimizer_screen.dart';
 import '../performance/campaign_report_screen.dart';
 import '../performance/record_results_screen.dart';
 import 'campaign_models.dart';
@@ -59,7 +60,8 @@ int currentStep(Campaign c) => switch (c.status) {
   'COMPLETED' => 6,
   'LIVE' => 5,
   'ACTIVE' => 4,
-  'MATCHING' => 2,
+  // An accepted optimization plan completes the Optimize step (UC-08).
+  'MATCHING' => c.planStatus == 'ACCEPTED' ? 3 : 2,
   _ => 1, // DRAFT: requirements done, AI match next
 };
 
@@ -128,8 +130,20 @@ class _Body extends ConsumerWidget {
               _ActionTile(
                 icon: Icons.hub_outlined,
                 title: 'Optimize Creator Combination',
-                subtitle: 'Find the optimal mix of creators within ${Fmt.pkr(c.budget)}',
-                onTap: () => showComingSoon(context, 'Campaign optimization'),
+                badge: c.planStatus == 'ACCEPTED' ? 'PLAN ACCEPTED' : null,
+                subtitle: switch (c.planStatus) {
+                  'ACCEPTED' => 'Plan accepted · review the creator combination',
+                  'PROPOSED' => 'Plan ready · review and accept it',
+                  _ => 'Find the optimal mix of creators within ${Fmt.pkr(c.budget)}',
+                },
+                dot: matched && c.planStatus == null && !completed,
+                onTap: matched
+                    ? () => _open(context, ref, OptimizerScreen(campaignId: c.id))
+                    : () => ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Get AI recommendations first, then optimize.'),
+                        ),
+                      ),
               ),
               _ActionTile(
                 icon: Icons.bookmark,

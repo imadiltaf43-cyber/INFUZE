@@ -5,6 +5,7 @@ INFUZE ML service (FastAPI). Called only by the Node API.
   POST /ml/match             ranked creators with a 0-100 score breakdown
   POST /ml/predict           reach / engagement / clicks / conversions ranges + confidence
   POST /ml/evaluate-campaign performance ratings + final campaign evaluation (post-campaign)
+  POST /ml/optimize          best creator combination under budget / count / risk (ILP, PuLP)
   GET  /health
 
 Run:  .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
@@ -23,9 +24,11 @@ from fastapi.responses import JSONResponse
 from .catalog import MODELS_DIR
 from .features import creator_features, platform_summary, snapshots_from_dicts
 from .matching import components, match
+from .optimization import optimize_combination
 from .prediction import feature_row
 from .rating import RATING_VERSION, evaluate_campaign, long_term, rate_creator
-from .schemas import (AnalyzeRequest, CreatorIn, EvaluateRequest, MatchRequest, PredictRequest)
+from .schemas import (AnalyzeRequest, CreatorIn, EvaluateRequest, MatchRequest, OptimizeRequest,
+                      PredictRequest)
 
 state: dict = {}
 
@@ -214,6 +217,18 @@ def evaluate(req: EvaluateRequest):
             "evaluation": evaluate_campaign(camp.objective, rated),
         })
     return {"ratingVersion": RATING_VERSION, "campaigns": out}
+
+
+@app.post("/ml/optimize", dependencies=[Depends(check_key)])
+def optimize(req: OptimizeRequest):
+    """
+    Solve Optimization Model (UC-08): the best combination of creators for the goal within the
+    budget, creator count and risk limit. Uses the predictions the caller sends, so it does not
+    need the trained models. Returns status OPTIMAL, or INFEASIBLE with suggestions.
+    """
+    candidates = [c.model_dump() for c in req.candidates]
+    return optimize_combination(candidates, req.budget, req.creatorCount, req.goal,
+                                req.riskLimit, req.dedupe)
 
 
 @app.post("/ml/reload", dependencies=[Depends(check_key)])

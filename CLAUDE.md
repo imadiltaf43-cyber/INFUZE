@@ -44,6 +44,17 @@ the ML service, OpenAI and social APIs.
   returns a new token (other sessions end). Google-only accounts (`hasPassword: false`) are told to
   use "Recover access". Shared `PasswordStrengthMeter` / `PasswordMatchLine` in shared/widgets.
   Run `npm run smoke` with `SMTP_HOST=` on the API so the test does not send real emails.
+- Module 4 Optimization (UC-08, SFR-017/018/023, migration 009 `optimization_plans`): Campaign Overview
+  "Optimize Creator Combination" or Shortlist "Optimize Shortlist" → Optimizer screen
+  (docs/ui/04_multi_creator_campaign_optimizer). POST /campaigns/:id/optimize { goal, budget, creatorCount,
+  riskLimit LOW|MEDIUM, source shortlist|recommendations } → ML `/ml/optimize` (`ml-service/app/optimization.py`,
+  PuLP 2.9 + CBC; PuLP 3+ drops the bundled solver): binary x_i per creator, Σcost ≤ budget, Σx = count,
+  risk filter, goal = XGBoost expected reach/conversions/engagement or BALANCED, pairwise audience-overlap
+  penalty (y_ij ≥ x_i + x_j − 1) → unique reach. Infeasible → { feasible: false, message, suggestions[] }
+  with one-tap changes. savePlan (older PROPOSED → SUPERSEDED); POST /plans/:planId/accept → ACCEPTED and
+  the selected creators join the shortlist; campaign JSON has `planStatus` (stepper: Optimize done).
+  Goals: Reach / Conversions / Engagement / Balanced (design's "ROI" not built). Checks:
+  `ml-service: .venvScriptspython -m tests.test_optimization` (ILP = brute force on random problems).
 - Design system is in `infuze/lib/core/theme/` and shared widgets in `infuze/lib/shared/widgets/`.
 - Built for the 7th-semester use case: migrations 001–007; profiles (GET/PUT /profile/business|creator);
   role-based homes; generated demo data (db/seed.py); ml-service (analyze-creator, match, predict);
@@ -78,11 +89,11 @@ the ML service, OpenAI and social APIs.
 - OpenAI is optional: without OPENAI_API_KEY, auto-fill uses keyword rules and explanations use templates.
 - Shared value lists (niches, cities, objectives, …) live in `db/catalog.json` (API, seed and ML read it).
 
-## Current goal: 7th-semester evaluation (30% only)
-Build ONLY the "Get AI Creator Recommendations" use case:
-profiles → seeded creators → creator intelligence → create campaign → match + predict + explain → shortlist.
-plus (added by the user) automatic social data retrieval, niche detection and post-campaign ratings.
-Do NOT build notifications, optimization, marketplace, proposals, workspace or live monitoring yet.
+## Current goal: 8th semester — the remaining modules, one vertical slice at a time
+The 7th-semester 30% slice (recommendations + shortlist, social data, ratings) was shown at the internal viva.
+Done since: password reset, change password, Module 4 optimization. Next, in the order agreed with the
+user: Module 6 collaboration (proposals → agreement → workspace → deliverables), Module 7 live
+monitoring, Module 5 marketplace, notifications. Build only what the user asks for next.
 Bottom-nav tabs and screen buttons that lead to those features show a "coming soon" placeholder.
 
 ## Database (23 tables, from the SRDS ERD)
